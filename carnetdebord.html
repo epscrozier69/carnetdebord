@@ -375,9 +375,10 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-11-27-05';
+const BUILD_TAG = '2026-11-28-01';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
+const DAY_ABBR = ['Di','Lu','Ma','Me','Je','Ve','Sa'];
 const CONSEIL_MENTIONS = [
   {code:'F', label:'Félicitations', color:'#16a34a'},
   {code:'COMP', label:'Compliments', color:'#0d9488'},
@@ -2227,9 +2228,15 @@ function renderAppel(tab, act, activityLabel){
     const dpCount = students.reduce((n,s)=> n + (((ap.records[s.id]||{presence:'SLASH'}).presence)==='DP'?1:0), 0);
     const isThursdayCol = taekwondoTab && dateDayOfWeek(ap.date)===4;
     const colBg = isThursdayCol ? 'linear-gradient(135deg,#94a3b8,#64748b)' : colorForCol(i);
-    html += `<th style="background:${colBg};" title="${isThursdayCol?'Séance du jeudi':''}"><div class="col-count" title="Élèves présents à cet appel">${presCount} prés.${dpCount?' + '+dpCount+' DP':''}</div>
-      <div style="font-weight:800;font-size:.68rem;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;margin:0 auto;" title="${escapeHtml(ap.title||'Cliquer pour ajouter un titre')}" onclick="renameAppelTitle('${tab.id}','${escapeAct(activityLabel)}','${ap.id}')">${ap.title?escapeHtml(ap.title):'+ titre'}</div>
-      <input type="date" value="${ap.date}" style="width:100px;border:none;background:transparent;color:#fff;font-weight:700;" onchange="updateAppelDate('${tab.id}','${escapeAct(activityLabel)}','${ap.id}',this.value)"><button class="th-del" title="Supprimer cet appel" onclick="deleteAppel('${tab.id}','${escapeAct(activityLabel)}','${ap.id}')">✕</button></th>`;
+    const dow = DAY_ABBR[dateDayOfWeek(ap.date)];
+    html += `<th style="background:${colBg};" title="${isThursdayCol?'Séance du jeudi':''}">
+      <div style="display:flex;align-items:center;justify-content:center;gap:3px;">
+        <span style="font-weight:700;font-size:.66rem;color:#fff;opacity:.9;">${dow}</span>
+        <input type="date" value="${ap.date}" style="width:92px;border:none;background:transparent;color:#fff;font-weight:700;font-size:.7rem;" onchange="updateAppelDate('${tab.id}','${escapeAct(activityLabel)}','${ap.id}',this.value)">
+      </div>
+      <div style="font-weight:800;font-size:.85rem;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;margin:2px auto;padding:3px 2px;" title="${escapeHtml(ap.title||'Cliquer pour ajouter un titre')}" onclick="renameAppelTitle('${tab.id}','${escapeAct(activityLabel)}','${ap.id}')">${ap.title?escapeHtml(ap.title):'+ titre'}</div>
+      <div class="col-count" style="background:rgba(255,255,255,.92);color:#1e293b;border-radius:8px;padding:1px 7px;display:inline-block;font-weight:800;" title="Élèves présents à cet appel">${presCount} prés.${dpCount?' + '+dpCount+' DP':''}</div>
+      <button class="th-del" title="Supprimer cet appel" onclick="deleteAppel('${tab.id}','${escapeAct(activityLabel)}','${ap.id}')">✕</button></th>`;
   });
   html += `<th style="background:${FIXED_HEADER_BG}">Récap<br><span style="font-size:.65rem;font-weight:600;opacity:.85;">${appelsSorted.length} séance${appelsSorted.length>1?'s':''} faite${appelsSorted.length>1?'s':''}</span></th></tr></thead><tbody>`;
   students.forEach((s,idx)=>{
