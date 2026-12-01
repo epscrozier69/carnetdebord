@@ -380,7 +380,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-01-14';
+const BUILD_TAG = '2026-12-01-15';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const DAY_ABBR = ['Di','Lu','Ma','Me','Je','Ve','Sa'];
@@ -3322,19 +3322,21 @@ function autoShrinkRows(el, boxHeight){
   if(!table) return;
   const rows = table.rows.length;
   if(!rows) return;
-  const curPad = parseFloat(table.style.getPropertyValue('--row-extra-pad')) || 0;
-  const diff = boxHeight - table.scrollHeight;
-  let newPad = curPad;
-  if(diff > 4){
-    newPad = Math.min(60, curPad + diff/(rows*2));
-  } else if(diff < -2){
-    newPad = Math.max(0, curPad + diff/(rows*2));
+  let pad = parseFloat(table.style.getPropertyValue('--row-extra-pad')) || 0;
+  let diff = boxHeight - table.scrollHeight;
+  if(Math.abs(diff) <= 4) return;
+  // Iterate with real measurements: font-size growth also adds line-height
+  // on top of the padding we add, so a single formula-based step tends to
+  // overshoot. Re-measuring after each trial corrects for that empirically
+  // instead of guessing the line-height contribution.
+  for(let i=0; i<4 && Math.abs(diff) > 4; i++){
+    pad = Math.max(0, Math.min(60, pad + diff/(rows*2)));
+    const font = Math.min(22, pad*0.45);
+    table.style.setProperty('--row-extra-pad', pad.toFixed(1)+'px');
+    table.style.setProperty('--row-extra-font', font.toFixed(1)+'px');
+    diff = boxHeight - table.scrollHeight;
   }
-  if(Math.abs(newPad - curPad) < 0.3) return;
-  const newFont = Math.min(22, newPad*0.45);
-  table.style.setProperty('--row-extra-pad', newPad.toFixed(1)+'px');
-  table.style.setProperty('--row-extra-font', newFont.toFixed(1)+'px');
-  rowStretchCache[rows] = {pad:newPad.toFixed(1), font:newFont.toFixed(1)};
+  rowStretchCache[rows] = {pad: pad.toFixed(1), font: Math.min(22, pad*0.45).toFixed(1)};
 }
 let fitLog = [];
 function logFit(source, vh, top, gapBelow, h, prevPx, scrollHeightBefore, scrollHeightAfter){
