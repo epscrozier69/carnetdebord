@@ -365,7 +365,8 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 </head>
 <body>
 <header class="app-header">
-  <h1>🏐 EPS Joliot Curie — Carnet de bord <span id="buildTag" style="font-size:.72rem;opacity:.95;font-weight:700;vertical-align:middle;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);border-radius:6px;padding:2px 7px;font-family:ui-monospace,Consolas,monospace;letter-spacing:.3px;"></span></h1>
+  <h1>🏐 EPS Joliot Curie — Carnet de bord <span id="buildTag" style="font-size:.72rem;opacity:.95;font-weight:700;vertical-align:middle;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);border-radius:6px;padding:2px 7px;font-family:ui-monospace,Consolas,monospace;letter-spacing:.3px;"></span> <button onclick="toggleFitDebugPanel()" title="Diagnostic (debug)" style="font-size:.65rem;padding:2px 6px;border-radius:5px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.15);color:#fff;cursor:pointer;vertical-align:middle;">🐞</button></h1>
+  <div id="fitDebugPanel" style="display:none;position:fixed;left:6px;right:6px;bottom:6px;max-height:45vh;overflow:auto;background:#0f172a;color:#e2e8f0;font-size:.62rem;font-family:ui-monospace,Consolas,monospace;border-radius:10px;padding:8px;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,.4);"></div>
   <button class="hbtn" id="syncStatusBtn" onclick="openSyncModal()">🔄 Synchro : non configurée</button>
   <button class="hbtn primary2" onclick="openImportModal()">+ Importer une classe / un groupe</button>
   <button class="hbtn" onclick="exportBackup()">💾 Exporter sauvegarde</button>
@@ -379,7 +380,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-01-12';
+const BUILD_TAG = '2026-12-01-13';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const DAY_ABBR = ['Di','Lu','Ma','Me','Je','Ve','Sa'];
@@ -1852,7 +1853,7 @@ function renderApp(){
     if(window.scrollX!==prevWinX || window.scrollY!==prevWinY) window.scrollTo(prevWinX, prevWinY);
   };
   applyScroll();
-  fitTableScrolls();
+  fitTableScrolls('render');
   requestAnimationFrame(()=>{ applyScroll(); requestAnimationFrame(applyScroll); });
   saveNav();
 }
@@ -3331,12 +3332,24 @@ function autoShrinkRows(el, boxHeight){
   table.style.setProperty('--row-extra-pad', newPad.toFixed(1)+'px');
   table.style.setProperty('--row-extra-font', newFont.toFixed(1)+'px');
 }
-function fitTableScrolls(){
+let fitLog = [];
+function logFit(source, vh, top, gapBelow, h, prevPx, scrollHeightBefore, scrollHeightAfter){
+  fitLog.unshift({
+    t: new Date().toLocaleTimeString('fr-FR', {hour12:false})+'.'+(Date.now()%1000),
+    source, vh, top:Math.round(top), gapBelow:Math.round(gapBelow), h, prevPx, scrollHeightBefore, scrollHeightAfter
+  });
+  if(fitLog.length>25) fitLog.length = 25;
+  const panel = document.getElementById('fitDebugPanel');
+  if(panel && panel.style.display!=='none') renderFitDebugPanel();
+}
+function fitTableScrolls(source){
   const vh = viewportHeight();
   const app = document.getElementById('app');
   document.querySelectorAll('.table-scroll').forEach(el=>{
     const savedTop = el.scrollTop, savedLeft = el.scrollLeft;
     const prevPx = parseFloat(el.style.height) || 0;
+    const table = el.querySelector('table.data');
+    const scrollHeightBefore = table ? table.scrollHeight : 0;
     el.style.height = 'auto';
     const top = el.getBoundingClientRect().top;
     const gapBelow = app.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom;
@@ -3345,13 +3358,28 @@ function fitTableScrolls(){
     if(el.scrollTop!==savedTop) el.scrollTop = savedTop;
     if(el.scrollLeft!==savedLeft) el.scrollLeft = savedLeft;
     autoShrinkRows(el, h);
+    const scrollHeightAfter = table ? table.scrollHeight : 0;
+    logFit(source||'?', vh, top, gapBelow, h, Math.round(prevPx), scrollHeightBefore, scrollHeightAfter);
   });
+}
+function renderFitDebugPanel(){
+  const panel = document.getElementById('fitDebugPanel');
+  if(!panel) return;
+  panel.innerHTML = fitLog.map(e=>
+    `<div style="border-bottom:1px solid #334155;padding:3px 0;">${e.t} [${e.source}] vh=${e.vh} top=${e.top} gap=${e.gapBelow} prevPx=${e.prevPx} → h=${e.h} | tableH ${e.scrollHeightBefore}→${e.scrollHeightAfter}</div>`
+  ).join('') || '<div>(vide)</div>';
+}
+function toggleFitDebugPanel(){
+  const panel = document.getElementById('fitDebugPanel');
+  if(!panel) return;
+  panel.style.display = panel.style.display==='none' ? 'block' : 'none';
+  if(panel.style.display==='block') renderFitDebugPanel();
 }
 let fitScheduled = false;
 function scheduleFit(){
   if(fitScheduled) return;
   fitScheduled = true;
-  requestAnimationFrame(()=>{ fitScheduled = false; fitTableScrolls(); });
+  requestAnimationFrame(()=>{ fitScheduled = false; fitTableScrolls('observer'); });
 }
 const appMutationObserver = new MutationObserver(scheduleFit);
 appMutationObserver.observe(document.getElementById('app'), {childList:true, subtree:true});
