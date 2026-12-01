@@ -245,7 +245,10 @@ table.data tr:nth-child(even) td.name{background:#dde1f2;}
 table.data tbody tr:hover td.num,table.data tbody tr:hover td.name{background:#bae6fd!important;}
 
 .cell-click{cursor:pointer;border-radius:7px;padding:2px 7px;display:inline-block;min-width:26px;font-weight:800;box-shadow:0 1px 2px rgba(0,0,0,.1);transition:.12s;}
-.cell-click:hover{outline:2px solid rgba(67,56,202,.3);transform:scale(1.06);}
+@media (hover:hover){
+  .cell-click:hover{outline:2px solid rgba(67,56,202,.3);transform:scale(1.06);}
+}
+.cell-click:active{outline:2px solid rgba(67,56,202,.3);}
 .appel-cell{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:nowrap;}
 .incbtn{
   border:1px solid var(--border);
@@ -375,7 +378,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-11-28-01';
+const BUILD_TAG = '2026-12-01-01';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const DAY_ABBR = ['Di','Lu','Ma','Me','Je','Ve','Sa'];
