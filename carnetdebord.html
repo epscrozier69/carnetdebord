@@ -380,7 +380,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-01-15';
+const BUILD_TAG = '2026-12-01-16';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const DAY_ABBR = ['Di','Lu','Ma','Me','Je','Ve','Sa'];
@@ -3322,6 +3322,7 @@ function autoShrinkRows(el, boxHeight){
   if(!table) return;
   const rows = table.rows.length;
   if(!rows) return;
+  const cacheKey = table.tBodies[0] ? table.tBodies[0].rows.length : rows;
   let pad = parseFloat(table.style.getPropertyValue('--row-extra-pad')) || 0;
   let diff = boxHeight - table.scrollHeight;
   if(Math.abs(diff) <= 4) return;
@@ -3336,7 +3337,7 @@ function autoShrinkRows(el, boxHeight){
     table.style.setProperty('--row-extra-font', font.toFixed(1)+'px');
     diff = boxHeight - table.scrollHeight;
   }
-  rowStretchCache[rows] = {pad: pad.toFixed(1), font: Math.min(22, pad*0.45).toFixed(1)};
+  rowStretchCache[cacheKey] = {pad: pad.toFixed(1), font: Math.min(22, pad*0.45).toFixed(1)};
 }
 let fitLog = [];
 function logFit(source, vh, top, gapBelow, h, prevPx, scrollHeightBefore, scrollHeightAfter){
