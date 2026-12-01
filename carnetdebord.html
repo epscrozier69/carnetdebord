@@ -378,7 +378,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-01-08';
+const BUILD_TAG = '2026-12-01-09';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const DAY_ABBR = ['Di','Lu','Ma','Me','Je','Ve','Sa'];
@@ -1776,7 +1776,6 @@ function renderApp(){
   const prevScrollLeft = prevScroller ? prevScroller.scrollLeft : null;
   const prevWinX = window.scrollX, prevWinY = window.scrollY;
   const prevScrollTop = prevScroller ? prevScroller.scrollTop : null;
-  document.body.style.minHeight = (prevWinY + window.innerHeight + 200) + 'px';
   if(!state.order.length){
     app.innerHTML = `<div class="card empty">
       <h2>Bienvenue 👋</h2>
@@ -1850,7 +1849,7 @@ function renderApp(){
   };
   applyScroll();
   fitTableScrolls();
-  requestAnimationFrame(()=>{ applyScroll(); fitTableScrolls(); requestAnimationFrame(()=>{ applyScroll(); fitTableScrolls(); document.body.style.minHeight = ''; }); });
+  requestAnimationFrame(()=>{ applyScroll(); requestAnimationFrame(applyScroll); });
   saveNav();
 }
 function rowFitStyle(rowCount){
