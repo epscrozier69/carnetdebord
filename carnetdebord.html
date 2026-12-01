@@ -380,7 +380,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-01-13';
+const BUILD_TAG = '2026-12-01-14';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const DAY_ABBR = ['Di','Lu','Ma','Me','Je','Ve','Sa'];
@@ -1857,9 +1857,6 @@ function renderApp(){
   requestAnimationFrame(()=>{ applyScroll(); requestAnimationFrame(applyScroll); });
   saveNav();
 }
-function rowFitStyle(rowCount){
-  return '';
-}
 let highlightedRow = null;
 document.addEventListener('click', (e)=>{
   const tr = e.target.closest && e.target.closest('#section-content .table-scroll table.data tbody tr');
@@ -3314,6 +3311,12 @@ function renderRecap(tab, act, activityLabel){
 function viewportHeight(){
   return document.documentElement.clientHeight || window.innerHeight;
 }
+let rowStretchCache = {};
+function rowFitStyle(rowCount){
+  const cached = rowStretchCache[rowCount];
+  if(!cached) return '';
+  return ` style="--row-extra-pad:${cached.pad}px;--row-extra-font:${cached.font}px;"`;
+}
 function autoShrinkRows(el, boxHeight){
   const table = el.querySelector('table.data');
   if(!table) return;
@@ -3331,6 +3334,7 @@ function autoShrinkRows(el, boxHeight){
   const newFont = Math.min(22, newPad*0.45);
   table.style.setProperty('--row-extra-pad', newPad.toFixed(1)+'px');
   table.style.setProperty('--row-extra-font', newFont.toFixed(1)+'px');
+  rowStretchCache[rows] = {pad:newPad.toFixed(1), font:newFont.toFixed(1)};
 }
 let fitLog = [];
 function logFit(source, vh, top, gapBelow, h, prevPx, scrollHeightBefore, scrollHeightAfter){
