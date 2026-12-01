@@ -379,7 +379,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-01-11';
+const BUILD_TAG = '2026-12-01-12';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const DAY_ABBR = ['Di','Lu','Ma','Me','Je','Ve','Sa'];
@@ -1777,11 +1777,13 @@ function renderApp(){
   const prevScrollLeft = prevScroller ? prevScroller.scrollLeft : null;
   const prevWinX = window.scrollX, prevWinY = window.scrollY;
   const prevScrollTop = prevScroller ? prevScroller.scrollTop : null;
+  appMutationObserver.disconnect();
   if(!state.order.length){
     app.innerHTML = `<div class="card empty">
       <h2>Bienvenue 👋</h2>
       <p>Commencez par importer une classe ou un groupe avec le bouton <b>"+ Importer une classe / un groupe"</b> en haut de l'écran.</p>
     </div>`;
+    appMutationObserver.observe(app, {childList:true, subtree:true});
     return;
   }
   const tabOrder = orderedTabIds();
@@ -1830,7 +1832,7 @@ function renderApp(){
     target.innerHTML = renderEleves(tab);
   } else {
     const act = tab.activities[nav.activity];
-    if(!act){ target.innerHTML = '<div class="empty">Activité introuvable.</div>'; return; }
+    if(!act){ target.innerHTML = '<div class="empty">Activité introuvable.</div>'; appMutationObserver.observe(app, {childList:true, subtree:true}); return; }
     if(act.isTheorie){
       target.innerHTML = renderActivityTheorie(tab, act, nav.activity);
     } else if(act.isConseil){
@@ -1841,6 +1843,7 @@ function renderApp(){
       target.innerHTML = renderActivity(tab, act, nav.activity);
     }
   }
+  appMutationObserver.observe(app, {childList:true, subtree:true});
   const applyScroll = ()=>{
     if(prevScrollLeft!=null){
       const newScroller = document.querySelector('#section-content .table-scroll');
@@ -1849,6 +1852,7 @@ function renderApp(){
     if(window.scrollX!==prevWinX || window.scrollY!==prevWinY) window.scrollTo(prevWinX, prevWinY);
   };
   applyScroll();
+  fitTableScrolls();
   requestAnimationFrame(()=>{ applyScroll(); requestAnimationFrame(applyScroll); });
   saveNav();
 }
@@ -3349,7 +3353,8 @@ function scheduleFit(){
   fitScheduled = true;
   requestAnimationFrame(()=>{ fitScheduled = false; fitTableScrolls(); });
 }
-new MutationObserver(scheduleFit).observe(document.getElementById('app'), {childList:true, subtree:true});
+const appMutationObserver = new MutationObserver(scheduleFit);
+appMutationObserver.observe(document.getElementById('app'), {childList:true, subtree:true});
 window.addEventListener('resize', scheduleFit);
 window.addEventListener('orientationchange', scheduleFit);
 window.addEventListener('scroll', scheduleFit, {passive:true});
