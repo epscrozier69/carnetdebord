@@ -54,7 +54,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   --i-fg:#ffffff;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-html,body{margin:0;padding:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;touch-action:manipulation;overflow-anchor:none;}
+html,body{margin:0;padding:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;touch-action:manipulation;overflow-anchor:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
+input,textarea,select{-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default;}
 body{
   min-height:100vh;
   background:
@@ -378,7 +379,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-01-09';
+const BUILD_TAG = '2026-12-01-10';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const DAY_ABBR = ['Di','Lu','Ma','Me','Je','Ve','Sa'];
@@ -1845,7 +1846,7 @@ function renderApp(){
       const newScroller = document.querySelector('#section-content .table-scroll');
       if(newScroller){ newScroller.scrollLeft = prevScrollLeft; newScroller.scrollTop = prevScrollTop; }
     }
-    window.scrollTo(prevWinX, prevWinY);
+    if(window.scrollX!==prevWinX || window.scrollY!==prevWinY) window.scrollTo(prevWinX, prevWinY);
   };
   applyScroll();
   fitTableScrolls();
