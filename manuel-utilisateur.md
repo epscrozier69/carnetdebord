@@ -31,6 +31,8 @@ L'application s'organise en plusieurs niveaux d'onglets, de haut en bas :
 
 Les onglets principaux et les sous-onglets d'activité peuvent être **réordonnés à la main** par glisser-déposer (clic maintenu puis déplacement du bouton de l'onglet).
 
+Pour gagner de la place à l'écran, les lignes d'onglets les plus longues (onglets principaux, sous-onglets d'activité, catégories d'évaluation) n'affichent par défaut que l'onglet actif, avec un petit bouton « ▾ autres » à la fin de la ligne pour dérouler temporairement tous les choix. Cliquer sur un onglet pour y aller referme automatiquement toutes les lignes.
+
 ## 3. Mémorisation de la mise en page
 
 L'application retient, dans le navigateur, le dernier endroit où vous étiez et vos derniers choix d'affichage, afin de retrouver exactement la même vue à la réouverture :

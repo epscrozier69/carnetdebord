@@ -131,6 +131,8 @@ header.app-header h1{
   white-space:nowrap;
 }
 .tabbar button:hover{border-color:var(--primary);color:var(--primary);transform:translateY(-1px);box-shadow:0 3px 9px rgba(67,56,202,.18);}
+.tabbar.collapsed button:not(.active):not(.tabbar-toggle):not(.add){display:none;}
+.tabbar-toggle{background:transparent!important;border:1px dashed var(--border)!important;color:var(--ink-soft)!important;font-weight:700;}
 .tabbar button[data-drag-id]{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;}
 .tabbar button.active{background:linear-gradient(135deg,var(--primary),#6d28d9);border-color:var(--primary);color:#fff;box-shadow:0 3px 10px rgba(67,56,202,.4);}
 .tabbar button.add{background:var(--primary-light);color:var(--primary);border-style:dashed;}
@@ -382,7 +384,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-02-03';
+const BUILD_TAG = '2026-12-02-04';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const DAY_ABBR = ['Di','Lu','Ma','Me','Je','Ve','Sa'];
@@ -715,6 +717,22 @@ function dispenseAppliesToActivity(match, activityLabel){
   return true;
 }
 let nav = {tabId:null, section:'eleves', activity:null, evalCat:null, echSub:'theorie', seanceSel:{}, appelClasseSort:true, appelDateOrder:'desc'};
+let tabbarExpanded = {};
+function tabbarClass(key, extra){
+  return 'tabbar'+(extra?' '+extra:'')+(tabbarExpanded[key]?'':' collapsed');
+}
+function tabbarToggleBtn(key){
+  return `<button class="tabbar-toggle" onclick="toggleTabbarExpand('${key}',this)">${tabbarExpanded[key]?'▴ réduire':'▾ autres'}</button>`;
+}
+function toggleTabbarExpand(key, btnEl){
+  tabbarExpanded[key] = !tabbarExpanded[key];
+  const bar = btnEl.closest('.tabbar');
+  if(bar){
+    bar.classList.toggle('collapsed', !tabbarExpanded[key]);
+    btnEl.textContent = tabbarExpanded[key] ? '▴ réduire' : '▾ autres';
+  }
+  scheduleFit();
+}
 const NAV_KEY = 'cdb_nav_v1';
 function loadNav(){
   try{
@@ -1711,7 +1729,7 @@ function resetAll(){
 }
 
 /* ============================= NAV HELPERS ============================= */
-function setNav(patch){ Object.assign(nav, patch); renderApp(); }
+function setNav(patch){ Object.assign(nav, patch); tabbarExpanded = {}; renderApp(); }
 function pickTabColor(e, tabId){
   const tab = state.tabs[tabId];
   if(!tab) return;
@@ -1792,7 +1810,7 @@ function renderApp(){
   const tabOrder = orderedTabIds();
   if(!nav.tabId || !state.tabs[nav.tabId]){ nav.tabId = tabOrder[0]; nav.section='eleves'; }
   let html = '';
-  html += `<div class="tabbar">`;
+  html += `<div class="${tabbarClass('main')}">`;
   tabOrder.forEach(id=>{
     const t = state.tabs[id];
     const dotColor = t.color || NIVEAU_COLOR[t.niveau] || GROUP_COLOR;
@@ -1800,11 +1818,12 @@ function renderApp(){
     const activeStyle = (isActive && t.color) ? `style="background:linear-gradient(135deg,${t.color},${shadeColor(t.color,-24)});border-color:${t.color};"` : '';
     html += `<button class="${isActive?'active':''}" ${activeStyle} data-drag-id="${escapeHtml(id)}" data-drag-kind="maintab" onpointerdown="dragPointerDown(event,'maintab','${id}')" onclick="if(!justDragged) setNav({tabId:'${id}',section:'eleves',activity:null})"><input type="color" class="niv-dot-input" value="${dotColor}" title="Choisir la couleur de cet onglet" onclick="event.stopPropagation()" onpointerdown="event.stopPropagation()" onchange="pickTabColor(event,'${id}')">${escapeHtml(t.name)}</button>`;
   });
+  html += tabbarToggleBtn('main');
   html += `</div>`;
 
   const tab = state.tabs[nav.tabId];
   const tabTone = tab.color || null;
-  html += `<div class="tabbar sub2">`;
+  html += `<div class="${tabbarClass('sub2')}">`;
   const elevesActive = nav.section==='eleves';
   const elevesStyle = (elevesActive && tabTone) ? `style="background:linear-gradient(135deg,${tabTone},${shadeColor(tabTone,-24)});border-color:${tabTone};color:#fff;"` : '';
   html += `<button class="${elevesActive?'active':''}" ${elevesStyle} onclick="setNav({section:'eleves'})">👥 Élèves</button>`;
@@ -1825,6 +1844,7 @@ function renderApp(){
   if(tab.kind!=='classe'){
     html += `<button class="add" onclick="addActivity('${tab.id}')">+ Onglet</button>`;
   }
+  html += tabbarToggleBtn('sub2');
   html += `</div>`;
 
   html += `<div id="section-content"></div>`;
@@ -2707,7 +2727,7 @@ function renderEvaluations(tab, act, activityLabel){
   const cats = taekwondo ? EVAL_CATS.filter(c=>c.key==='attitude'||c.key==='implication') : EVAL_CATS;
   if(taekwondo && ['echauffement','capacites','performance','rolesSociaux'].includes(nav.evalCat)) nav.evalCat = null;
   if(!nav.evalCat || (hideEchauffement && nav.evalCat==='echauffement')) nav.evalCat = hideEchauffement ? 'attitude' : 'echauffement';
-  let tabsHtml = `<div class="tabbar sub3">`;
+  let tabsHtml = `<div class="${tabbarClass('sub3')}">`;
   cats.forEach(c=>{
     if(c.key==='echauffement' && hideEchauffement) return;
     const label = (c.key==='echauffement' && tab.niveau!=='6') ? 'Échauffement pratique' : c.label;
@@ -2719,6 +2739,7 @@ function renderEvaluations(tab, act, activityLabel){
   });
   tabsHtml += `<button class="add" onclick="addCustomEval('${tab.id}','${escapeAct(activityLabel)}')">+ Onglet</button>`;
   tabsHtml += `<button class="${nav.evalCat==='recap'?'active':''}" style="--cat:${EVAL_CAT_COLOR.recap}" onclick="setNav({evalCat:'recap'})">🏁 Récap</button>`;
+  tabsHtml += tabbarToggleBtn('sub3');
   tabsHtml += `</div>`;
 
   let body = '';
@@ -2952,13 +2973,12 @@ function renderTheorieTab(tab, act, activityLabel){
   if(revealedStarter && revealedStarter.tabId===tab.id && revealedStarter.activityLabel===activityLabel && (Date.now()-revealedStarter.ts)<REVEAL_DURATION_MS){
     starter = tab.students.find(x=>x.id===revealedStarter.studentId);
   }
-  let html = `<div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
-    <button class="btn" style="font-size:1rem;padding:11px 20px;font-weight:800;" onclick="drawTheorieVolunteer('${tab.id}','${escapeAct(activityLabel)}')">🎲 Tirer au sort</button>
-  </div>`;
+  const drawBtn = `<button class="btn small" onclick="drawTheorieVolunteer('${tab.id}','${escapeAct(activityLabel)}')">🎲 Tirer au sort</button>`;
+  let html = '';
   if(starter){
     html += `<div style="text-align:center;font-size:1.3rem;font-weight:800;color:#fff;background:linear-gradient(135deg,${catColor},${shadeColor(catColor,-24)});border-radius:12px;padding:12px;margin-bottom:10px;">➡️ ${escapeHtml(starter.nomPrenom)}</div>`;
   }
-  html += renderSimpleEval(tab, act, activityLabel, 'echauffementTheorie', data, 'Échauffement théorique — '+tab.name, legend, catColor);
+  html += renderSimpleEval(tab, act, activityLabel, 'echauffementTheorie', data, 'Échauffement théorique — '+tab.name, legend, catColor, false, drawBtn);
   return html;
 }
 function theorieNote(errs){
@@ -3086,7 +3106,7 @@ function toggleSimpleDateOrder(tabId, activityLabel, key){
   nav.simpleDateOrderByKey = Object.assign({}, nav.simpleDateOrderByKey, {[k]: cur==='desc'?'asc':'desc'});
   renderApp();
 }
-function renderSimpleEval(tab, act, activityLabel, key, evalObj, title, legendHtml, catColor, allowCriteriaEdit){
+function renderSimpleEval(tab, act, activityLabel, key, evalObj, title, legendHtml, catColor, allowCriteriaEdit, extraToolbarHtml){
   const students = sortedStudents(tab.students);
   const isCustom = key.startsWith('custom_');
   const taekwondo = isTaekwondoTab(tab);
@@ -3099,6 +3119,7 @@ function renderSimpleEval(tab, act, activityLabel, key, evalObj, title, legendHt
       <h2 style="margin:0;flex:1;display:flex;align-items:center;gap:6px;">${escapeHtml(title)}
         ${isCustom?`<button class="icon-btn edit" title="Renommer l'onglet" onclick="renameCustomEval('${tab.id}','${escapeAct(activityLabel)}','${key}')">✎</button><button class="icon-btn danger" title="Supprimer l'onglet" onclick="deleteCustomEval('${tab.id}','${escapeAct(activityLabel)}','${key}')">🗑</button>`:''}
       </h2>
+      ${extraToolbarHtml||''}
       <button class="btn small" onclick="addSimpleSeance('${tab.id}','${escapeAct(activityLabel)}','${key}')">+ Nouvelle évaluation</button>
       <button class="btn secondary small" title="Changer l'ordre des colonnes" onclick="toggleSimpleDateOrder('${tab.id}','${escapeAct(activityLabel)}','${key}')">${dateOrder==='desc'?'Récent → ancien':'Ancien → récent'}</button>
     </div>
