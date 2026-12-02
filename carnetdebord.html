@@ -383,7 +383,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-02-10';
+const BUILD_TAG = '2026-12-02-11';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const DAY_ABBR = ['Di','Lu','Ma','Me','Je','Ve','Sa'];
@@ -2670,7 +2670,7 @@ function renderNatationCapacitesPerfGrid(tab, act, activityLabel){
       <button class="btn small" onclick="addNatationSkillEval('${tab.id}','${escapeAct(activityLabel)}')">+ Compétence</button>
     </div>
     ${infoSkill
-      ? `<div class="legend" style="border-left-color:${color};display:block;"><strong>${escapeHtml(infoSkill.title)}</strong> <span class="muted" style="font-size:.7rem;">(cliquez un critère pour le modifier)</span>${renderCriteriaChips(tab.id, activityLabel, infoSkill.id, infoSkill.criteria, true)}</div>`
+      ? `<div class="legend" style="border-left-color:${color};display:block;"><strong class="cell-click" style="cursor:pointer;" title="Cliquer pour renommer cette compétence" onclick="renameCustomEval('${tab.id}','${escapeAct(activityLabel)}','${infoSkill.id}')">${escapeHtml(infoSkill.title)} ✎</strong> <span class="muted" style="font-size:.7rem;">(cliquez un critère pour le modifier)</span>${renderCriteriaChips(tab.id, activityLabel, infoSkill.id, infoSkill.criteria, true)}</div>`
       : `<p class="legend" style="border-left-color:${color};">Cliquez sur le titre d'une compétence pour afficher et modifier son barème TB/S/F/I ici.</p>`}
     <div class="table-scroll"><table class="data"${rowFitStyle(students.length)}><thead><tr><th class="num" style="background:${color}">N°</th><th class="name" style="background:${color}">Élève</th>`;
   skills.forEach((sk,i)=>{
