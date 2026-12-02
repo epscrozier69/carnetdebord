@@ -383,7 +383,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-02-11';
+const BUILD_TAG = '2026-12-02-12';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const DAY_ABBR = ['Di','Lu','Ma','Me','Je','Ve','Sa'];
@@ -1125,9 +1125,21 @@ function addNatationSkillEval(tabId, activityLabel){
   if(!title) return;
   const critRaw = prompt('Barème / critères informatifs (séparés par des virgules) :','TB : ..., S : ..., F : ..., I : ...');
   const criteria = (critRaw||'').split(',').map(s=>s.trim()).filter(Boolean);
+  const gradeType = confirm('Notation de « '+title+' » :\n\nOK = Lettres (TB / S / F / I)\nAnnuler = Note chiffrée à saisir') ? 'letter' : 'number';
   const act = findActivity(tabId, activityLabel);
   const id = 'custom_'+uid();
-  act.evaluations.custom.push({id, title, criteria, seances:[]});
+  act.evaluations.custom.push({id, title, criteria, gradeType, seances:[]});
+  saveState(); renderApp();
+}
+function editNatationSkillNote(tabId, activityLabel, skillId, studentId){
+  const act = findActivity(tabId, activityLabel);
+  const skill = act.evaluations.custom.find(c=>c.id===skillId);
+  if(!skill.seances.length) skill.seances.push({id:uid(), date:todayISO(), marks:{}, title:''});
+  const se = skill.seances[0];
+  const cur = se.marks[studentId] || '';
+  const val = prompt('Note :', cur);
+  if(val===null) return;
+  se.marks[studentId] = val.trim();
   saveState(); renderApp();
 }
 function appelShowsClasseColumn(tab){
@@ -1735,9 +1747,9 @@ function currentTab(){ return nav.tabId ? state.tabs[nav.tabId] : null; }
 /* ============================= DRAG & DROP REORDER (tabs & activities) ============================= */
 let dragCtx = null;
 let justDragged = false;
-function dragPointerDown(e, kind, id, scopeId){
+function dragPointerDown(e, kind, id, scopeId, extra){
   if(e.pointerType==='mouse' && e.button!==0) return;
-  dragCtx = {kind, id, scopeId: scopeId||'', startX:e.clientX, startY:e.clientY, moved:false};
+  dragCtx = {kind, id, scopeId: scopeId||'', extra: extra||'', startX:e.clientX, startY:e.clientY, moved:false};
   document.addEventListener('pointermove', dragPointerMove);
   document.addEventListener('pointerup', dragPointerUp, {once:true});
 }
@@ -1750,14 +1762,19 @@ function dragPointerMove(e){
   e.preventDefault();
   const el = document.elementFromPoint(e.clientX, e.clientY);
   const btn = el && el.closest('[data-drag-id]');
-  if(!btn || btn.dataset.dragKind!==dragCtx.kind || (btn.dataset.dragScope||'')!==dragCtx.scopeId) return;
+  if(!btn || btn.dataset.dragKind!==dragCtx.kind || (btn.dataset.dragScope||'')!==dragCtx.scopeId || (btn.dataset.dragExtra||'')!==dragCtx.extra) return;
   const overId = btn.dataset.dragId;
   if(overId===dragCtx.id) return;
-  const arr = dragCtx.kind==='maintab' ? state.order : state.tabs[dragCtx.scopeId].activityOrder;
-  const from = arr.indexOf(dragCtx.id), to = arr.indexOf(overId);
+  let arr;
+  if(dragCtx.kind==='maintab') arr = state.order;
+  else if(dragCtx.kind==='activity') arr = state.tabs[dragCtx.scopeId].activityOrder;
+  else if(dragCtx.kind==='natskill') arr = findActivity(dragCtx.scopeId, dragCtx.extra).evaluations.custom;
+  if(!arr) return;
+  const matchId = x => (dragCtx.kind==='natskill' ? x.id : x);
+  const from = arr.findIndex(x=>matchId(x)===dragCtx.id), to = arr.findIndex(x=>matchId(x)===overId);
   if(from<0 || to<0 || from===to) return;
-  arr.splice(from,1);
-  arr.splice(to,0,dragCtx.id);
+  const [item] = arr.splice(from,1);
+  arr.splice(to,0,item);
   renderApp();
 }
 function dragPointerUp(){
@@ -2676,8 +2693,11 @@ function renderNatationCapacitesPerfGrid(tab, act, activityLabel){
   skills.forEach((sk,i)=>{
     const colI = CUSTOM_EVAL_COLORS[i % CUSTOM_EVAL_COLORS.length];
     const se = sk.seances[0];
-    html += `<th style="background:${colorForColCat(colI,i)};min-width:150px;">
-      <div style="font-weight:800;font-size:.72rem;white-space:normal;word-break:break-word;line-height:1.2;cursor:pointer;" onclick="setNav({natationSkillInfo: nav.natationSkillInfo==='${sk.id}'?null:'${sk.id}'})">${escapeHtml(sk.title)}</div>
+    html += `<th data-drag-id="${escapeHtml(sk.id)}" data-drag-kind="natskill" data-drag-scope="${escapeHtml(tab.id)}" data-drag-extra="${escapeHtml(activityLabel)}" style="background:${colorForColCat(colI,i)};min-width:150px;">
+      <div style="display:flex;align-items:center;gap:3px;justify-content:center;">
+        <span style="touch-action:none;cursor:grab;opacity:.8;font-size:.8rem;" title="Glisser pour réordonner" onpointerdown="dragPointerDown(event,'natskill','${sk.id}','${tab.id}','${escapeAct(activityLabel)}')">⠿</span>
+        <div style="font-weight:800;font-size:.72rem;white-space:normal;word-break:break-word;line-height:1.2;cursor:pointer;flex:1;" onclick="if(!justDragged) setNav({natationSkillInfo: nav.natationSkillInfo==='${sk.id}'?null:'${sk.id}'})">${escapeHtml(sk.title)}</div>
+      </div>
       <input type="date" value="${se.date}" style="width:100%;border:none;background:transparent;color:#fff;font-weight:700;font-size:.68rem;margin-top:3px;" onchange="updateSimpleDate('${tab.id}','${escapeAct(activityLabel)}','${sk.id}','${se.id}',this.value)">
       <div style="display:flex;gap:4px;justify-content:center;margin-top:3px;">
         <button class="icon-btn edit" style="width:18px;height:18px;font-size:.55rem;" title="Renommer cette compétence" onclick="renameCustomEval('${tab.id}','${escapeAct(activityLabel)}','${sk.id}')">✎</button>
@@ -2693,8 +2713,12 @@ function renderNatationCapacitesPerfGrid(tab, act, activityLabel){
       const presence = presenceForDate(act, se.date, s.id);
       if(presenceBlocksGrading(presence, sk.id)){ html += `<td>${renderAttendanceOverride(presence)}</td>`; return; }
       const val = se.marks[s.id] || '';
-      const col = val ? LEVEL_COLOR[val] : {bg:'#f1f5f9',fg:'#64748b'};
-      html += `<td><span class="cell-click" style="background:${col.bg};color:${col.fg}" onclick="cycleNatationSkillGrade('${tab.id}','${escapeAct(activityLabel)}','${sk.id}','${s.id}')">${val||'·'}</span></td>`;
+      if(sk.gradeType==='number'){
+        html += `<td><span class="cell-click" style="background:${val?'#e0f2fe':'#f1f5f9'};color:${val?'#075985':'#64748b'}" onclick="editNatationSkillNote('${tab.id}','${escapeAct(activityLabel)}','${sk.id}','${s.id}')">${escapeHtml(val)||'·'}</span></td>`;
+      } else {
+        const col = val ? LEVEL_COLOR[val] : {bg:'#f1f5f9',fg:'#64748b'};
+        html += `<td><span class="cell-click" style="background:${col.bg};color:${col.fg}" onclick="cycleNatationSkillGrade('${tab.id}','${escapeAct(activityLabel)}','${sk.id}','${s.id}')">${val||'·'}</span></td>`;
+      }
     });
     html += `</tr>`;
   });

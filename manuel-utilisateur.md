@@ -103,6 +103,8 @@ Pour le groupe Taekwondo et les groupes Natation (Nat Lundi/Nat Vendredi), la na
 - En haut : **Élèves**, puis un onglet **par trimestre** (« Trimestre 1 », etc. — ajoutez-en avec **« + Onglet »**).
 - Dans chaque trimestre : les sous-onglets habituels **Appel**, **Évaluations**, **Barème**, totalement indépendants d'un trimestre à l'autre (un appel pris en Trimestre 1 n'apparaît pas en Trimestre 2).
 - Pour Natation, Évaluations propose **Capacités/Perf** (tableau à plusieurs compétences en colonnes, **« + Compétence »** pour en ajouter), **Implication**, **Attitude**, et un **Récap** propre au trimestre affiché.
+- À la création d'une compétence (**« + Compétence »**), un choix de notation est demandé : **OK = Lettres (TB/S/F/I)** (clic sur la case pour faire défiler les niveaux) ou **Annuler = Note chiffrée** (clic sur la case pour saisir librement une note, ex. « 14 » ou « 14/20 »). Le titre d'une compétence est modifiable à tout moment, soit via le crayon ✎ sur l'en-tête de colonne, soit en cliquant sur son titre dans le bandeau d'info affiché sous le tableau.
+- L'ordre des colonnes de compétences se modifie par glisser-déposer : maintenez l'icône ⠿ en haut de la colonne et faites-la glisser vers sa nouvelle position.
 
 ## 8. Comportement tablette : le tableau ne « saute » plus
 
