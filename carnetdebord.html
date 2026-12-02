@@ -357,6 +357,10 @@ textarea.rawpaste{width:100%;min-height:140px;font-family:ui-monospace,Consolas,
 .conseil-comment{font-size:.72rem;color:var(--ink-soft);white-space:normal;word-break:break-word;margin-top:3px;text-align:left;line-height:1.25;}
 table.data td.name.name-highlight{background:var(--primary-light)!important;color:var(--primary);box-shadow:inset 0 0 0 2px var(--primary);}
 .recap-level{font-weight:800;padding:3px 10px;border-radius:7px;display:inline-block;box-shadow:0 1px 2px rgba(0,0,0,.08);}
+.note-popup{position:fixed;z-index:500;background:#fff;border-radius:10px;box-shadow:0 8px 28px rgba(26,22,69,.35);border:1px solid var(--border);padding:10px;width:200px;}
+.note-popup .note-popup-name{font-weight:800;font-size:.8rem;margin-bottom:6px;color:var(--primary);white-space:normal;word-break:break-word;}
+.note-popup input{width:100%;padding:6px;border:1px solid var(--border);border-radius:6px;font-size:.9rem;box-sizing:border-box;}
+.note-popup .note-popup-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:8px;}
 
 @media (max-width:800px){
   header.app-header h1{font-size:.92rem;}
@@ -369,6 +373,15 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 <header class="app-header">
   <h1>🏐 EPS Joliot Curie — Carnet de bord <span id="buildTag" style="font-size:.72rem;opacity:.95;font-weight:700;vertical-align:middle;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);border-radius:6px;padding:2px 7px;font-family:ui-monospace,Consolas,monospace;letter-spacing:.3px;"></span></h1>
   <div id="fitDebugPanel" style="display:none;position:fixed;left:6px;right:6px;bottom:6px;max-height:45vh;overflow:auto;background:#0f172a;color:#e2e8f0;font-size:.62rem;font-family:ui-monospace,Consolas,monospace;border-radius:10px;padding:8px;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,.4);"></div>
+  <div id="notePopupOverlay" style="display:none;position:fixed;inset:0;z-index:499;" onclick="closeNotePopup()"></div>
+  <div id="notePopup" class="note-popup" style="display:none;">
+    <div class="note-popup-name"></div>
+    <input type="text" id="notePopupInput" onkeydown="if(event.key==='Enter'){confirmNotePopup();}else if(event.key==='Escape'){closeNotePopup();}">
+    <div class="note-popup-actions">
+      <button class="btn secondary small" onclick="closeNotePopup()">Annuler</button>
+      <button class="btn small" onclick="confirmNotePopup()">OK</button>
+    </div>
+  </div>
   <button class="hbtn" id="legendToggleBtn" title="Afficher/masquer les bandeaux d'aide (pour gagner de la place)" onclick="toggleLegends()">ℹ️ Aide</button>
   <button class="hbtn" id="syncStatusBtn" onclick="openSyncModal()">🔄 Synchro : non configurée</button>
   <button class="hbtn primary2" onclick="openImportModal()">+ Importer une classe / un groupe</button>
@@ -383,7 +396,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-02-12';
+const BUILD_TAG = '2026-12-02-13';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const DAY_ABBR = ['Di','Lu','Ma','Me','Je','Ve','Sa'];
@@ -1131,16 +1144,46 @@ function addNatationSkillEval(tabId, activityLabel){
   act.evaluations.custom.push({id, title, criteria, gradeType, seances:[]});
   saveState(); renderApp();
 }
-function editNatationSkillNote(tabId, activityLabel, skillId, studentId){
+let notePopupCtx = null;
+function editNatationSkillNote(tabId, activityLabel, skillId, studentId, btnEl){
   const act = findActivity(tabId, activityLabel);
   const skill = act.evaluations.custom.find(c=>c.id===skillId);
   if(!skill.seances.length) skill.seances.push({id:uid(), date:todayISO(), marks:{}, title:''});
   const se = skill.seances[0];
-  const cur = se.marks[studentId] || '';
-  const val = prompt('Note :', cur);
-  if(val===null) return;
-  se.marks[studentId] = val.trim();
+  const tab = state.tabs[tabId];
+  const student = tab.students.find(s=>s.id===studentId);
+  notePopupCtx = {tabId, activityLabel, skillId, studentId};
+  const popup = document.getElementById('notePopup');
+  popup.querySelector('.note-popup-name').textContent = student ? student.nomPrenom : '';
+  const input = document.getElementById('notePopupInput');
+  input.value = se.marks[studentId] || '';
+  document.getElementById('notePopupOverlay').style.display = 'block';
+  popup.style.display = 'block';
+  const rect = btnEl.getBoundingClientRect();
+  const popupRect = popup.getBoundingClientRect();
+  let left = rect.left + rect.width/2 - popupRect.width/2;
+  left = Math.max(6, Math.min(left, window.innerWidth - popupRect.width - 6));
+  let top = rect.top - popupRect.height - 8;
+  if(top < 6) top = rect.bottom + 8;
+  popup.style.left = left+'px';
+  popup.style.top = top+'px';
+  input.focus();
+  input.select();
+}
+function confirmNotePopup(){
+  if(!notePopupCtx) return;
+  const {tabId, activityLabel, skillId, studentId} = notePopupCtx;
+  const act = findActivity(tabId, activityLabel);
+  const skill = act.evaluations.custom.find(c=>c.id===skillId);
+  const se = skill.seances[0];
+  se.marks[studentId] = document.getElementById('notePopupInput').value.trim();
+  closeNotePopup();
   saveState(); renderApp();
+}
+function closeNotePopup(){
+  document.getElementById('notePopupOverlay').style.display = 'none';
+  document.getElementById('notePopup').style.display = 'none';
+  notePopupCtx = null;
 }
 function appelShowsClasseColumn(tab){
   if(tab.kind==='classe') return false;
@@ -2714,7 +2757,7 @@ function renderNatationCapacitesPerfGrid(tab, act, activityLabel){
       if(presenceBlocksGrading(presence, sk.id)){ html += `<td>${renderAttendanceOverride(presence)}</td>`; return; }
       const val = se.marks[s.id] || '';
       if(sk.gradeType==='number'){
-        html += `<td><span class="cell-click" style="background:${val?'#e0f2fe':'#f1f5f9'};color:${val?'#075985':'#64748b'}" onclick="editNatationSkillNote('${tab.id}','${escapeAct(activityLabel)}','${sk.id}','${s.id}')">${escapeHtml(val)||'·'}</span></td>`;
+        html += `<td><span class="cell-click" style="background:${val?'#e0f2fe':'#f1f5f9'};color:${val?'#075985':'#64748b'}" onclick="editNatationSkillNote('${tab.id}','${escapeAct(activityLabel)}','${sk.id}','${s.id}',this)">${escapeHtml(val)||'·'}</span></td>`;
       } else {
         const col = val ? LEVEL_COLOR[val] : {bg:'#f1f5f9',fg:'#64748b'};
         html += `<td><span class="cell-click" style="background:${col.bg};color:${col.fg}" onclick="cycleNatationSkillGrade('${tab.id}','${escapeAct(activityLabel)}','${sk.id}','${s.id}')">${val||'·'}</span></td>`;
