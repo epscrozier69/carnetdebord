@@ -113,6 +113,9 @@ header.app-header h1{
   gap:6px;
   margin:4px 0;
 }
+.tabbar.collapsed{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.tabbar.collapsed button:not(.active):not(.tabbar-toggle){display:none;}
+.tabbar-toggle{background:transparent!important;border:1px dashed var(--border)!important;color:var(--ink-soft)!important;font-weight:700;}
 .tabbar button{
   border:1px solid var(--border);
   background:var(--card);
@@ -380,7 +383,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-02-09';
+const BUILD_TAG = '2026-12-02-10';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const DAY_ABBR = ['Di','Lu','Ma','Me','Je','Ve','Sa'];
@@ -713,6 +716,16 @@ function dispenseAppliesToActivity(match, activityLabel){
   return true;
 }
 let nav = {tabId:null, section:'eleves', activity:null, evalCat:null, echSub:'theorie', seanceSel:{}, appelClasseSort:true, appelDateOrder:'desc'};
+let mainTabsExpanded = false;
+function toggleMainTabs(btnEl){
+  mainTabsExpanded = !mainTabsExpanded;
+  const bar = btnEl.closest('.tabbar');
+  if(bar){
+    bar.classList.toggle('collapsed', !mainTabsExpanded);
+    btnEl.textContent = mainTabsExpanded ? '▴ réduire' : '▾ autres classes';
+  }
+  scheduleFit();
+}
 const NAV_KEY = 'cdb_nav_v1';
 function loadNav(){
   try{
@@ -1709,7 +1722,7 @@ function resetAll(){
 }
 
 /* ============================= NAV HELPERS ============================= */
-function setNav(patch){ Object.assign(nav, patch); renderApp(); }
+function setNav(patch){ Object.assign(nav, patch); if(patch.tabId) mainTabsExpanded = false; renderApp(); }
 function pickTabColor(e, tabId){
   const tab = state.tabs[tabId];
   if(!tab) return;
@@ -1790,7 +1803,7 @@ function renderApp(){
   const tabOrder = orderedTabIds();
   if(!nav.tabId || !state.tabs[nav.tabId]){ nav.tabId = tabOrder[0]; nav.section='eleves'; }
   let html = '';
-  html += `<div class="tabbar">`;
+  html += `<div class="tabbar${mainTabsExpanded?'':' collapsed'}">`;
   tabOrder.forEach(id=>{
     const t = state.tabs[id];
     const dotColor = t.color || NIVEAU_COLOR[t.niveau] || GROUP_COLOR;
@@ -1798,6 +1811,7 @@ function renderApp(){
     const activeStyle = (isActive && t.color) ? `style="background:linear-gradient(135deg,${t.color},${shadeColor(t.color,-24)});border-color:${t.color};"` : '';
     html += `<button class="${isActive?'active':''}" ${activeStyle} data-drag-id="${escapeHtml(id)}" data-drag-kind="maintab" onpointerdown="dragPointerDown(event,'maintab','${id}')" onclick="if(!justDragged) setNav({tabId:'${id}',section:'eleves',activity:null})"><input type="color" class="niv-dot-input" value="${dotColor}" title="Choisir la couleur de cet onglet" onclick="event.stopPropagation()" onpointerdown="event.stopPropagation()" onchange="pickTabColor(event,'${id}')">${escapeHtml(t.name)}</button>`;
   });
+  html += `<button class="tabbar-toggle" onclick="toggleMainTabs(this)">${mainTabsExpanded?'▴ réduire':'▾ autres classes'}</button>`;
   html += `</div>`;
 
   const tab = state.tabs[nav.tabId];
@@ -2587,9 +2601,10 @@ function closeAppelNoteModal(){
 /* ============================= ACTIVITY (Appel / Évaluations) ============================= */
 function renderActivity(tab, act, activityLabel){
   if(!nav.activityMode) nav.activityMode='appel';
+  const hasTheorie = tab.activityOrder.includes(THEORIE_TAB_NAME);
   let html = `<div class="tabbar sub3">
     <button class="${nav.activityMode==='appel'?'active':''}" onclick="setNav({activityMode:'appel'})">📋 Appel</button>
-    ${tab.activityOrder.includes(THEORIE_TAB_NAME)?`<button style="background:#fef3c7;border-color:#fcd34d;color:#78350f;" onclick="setNav({section:'activity',activity:'${escapeAct(THEORIE_TAB_NAME)}',activityMode:'theorie'})">📊 Théorie</button>`:''}
+    ${hasTheorie?`<button class="${nav.activityMode==='theorie'?'active':''}" style="${nav.activityMode==='theorie'?'background:linear-gradient(135deg,#b45309,#78350f);border-color:#b45309;color:#fff;':'background:#fef3c7;border-color:#fcd34d;color:#78350f;'}" onclick="setNav({activityMode:'theorie'})">📊 Théorie</button>`:''}
     <button class="${nav.activityMode==='eval'?'active':''}" onclick="setNav({activityMode:'eval', evalCat: nav.evalCat || 'echauffement'})">📊 Évaluations</button>
     <button class="${nav.activityMode==='bareme'?'active':''}" style="--cat:#ca8a04" onclick="setNav({activityMode:'bareme'})">📐 Barème</button>
   </div>`;
@@ -2597,6 +2612,8 @@ function renderActivity(tab, act, activityLabel){
     html += renderAppel(tab, act, activityLabel);
   } else if(nav.activityMode==='bareme'){
     html += renderBareme(tab, act, activityLabel);
+  } else if(nav.activityMode==='theorie' && hasTheorie){
+    html += renderTheorieTab(tab, tab.activities[THEORIE_TAB_NAME], THEORIE_TAB_NAME);
   } else {
     html += renderEvaluations(tab, act, activityLabel);
   }
