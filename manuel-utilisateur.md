@@ -31,7 +31,7 @@ L'application s'organise en plusieurs niveaux d'onglets, de haut en bas :
 
 Les onglets principaux et les sous-onglets d'activité peuvent être **réordonnés à la main** par glisser-déposer (clic maintenu puis déplacement du bouton de l'onglet).
 
-Pour gagner de la place à l'écran, les lignes d'onglets d'activité et de catégories d'évaluation n'affichent par défaut que l'onglet actif, avec un petit bouton « ▾ autres » à la fin de la ligne pour dérouler temporairement tous les choix (sur plusieurs lignes si besoin, jamais en défilement caché). Cliquer sur un onglet pour y aller referme automatiquement toutes les lignes. La ligne des **onglets principaux** (classes/groupes) reste toujours entièrement affichée, quitte à passer sur une deuxième ligne — ils sont trop utilisés pour être masqués.
+Toutes les lignes d'onglets (classes, activités, catégories d'évaluation) affichent toujours tous leurs choix d'un coup — quitte à passer sur une deuxième ligne — pour ne jamais avoir besoin d'un clic supplémentaire ou de défiler pour voir ou choisir un onglet.
 
 ## 3. Mémorisation de la mise en page
 
