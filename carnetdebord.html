@@ -384,7 +384,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-02-07';
+const BUILD_TAG = '2026-12-02-08';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const DAY_ABBR = ['Di','Lu','Ma','Me','Je','Ve','Sa'];
@@ -1826,10 +1826,6 @@ function renderApp(){
   const elevesActive = nav.section==='eleves';
   const elevesStyle = (elevesActive && tabTone) ? `style="background:linear-gradient(135deg,${tabTone},${shadeColor(tabTone,-24)});border-color:${tabTone};color:#fff;"` : '';
   html += `<button class="${elevesActive?'active':''}" ${elevesStyle} onclick="setNav({section:'eleves'})">👥 Élèves</button>`;
-  if(tab.activityOrder.includes(THEORIE_TAB_NAME)){
-    const theorieActiveTop = nav.section==='activity'&&nav.activity===THEORIE_TAB_NAME;
-    html += `<button class="${theorieActiveTop?'active':''}" style="${theorieActiveTop?'background:linear-gradient(135deg,#b45309,#78350f);border-color:#b45309;color:#fff;':'background:#fef3c7;border-color:#fcd34d;color:#78350f;'}" onclick="setNav({section:'activity',activity:'${escapeAct(THEORIE_TAB_NAME)}',activityMode:'theorie'})">📊 Théorie</button>`;
-  }
   tab.activityOrder.forEach(actName=>{
     if(actName===THEORIE_TAB_NAME) return;
     const isConseilBtn = actName===CONSEIL_TAB_NAME;
