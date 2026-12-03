@@ -96,7 +96,7 @@ Pour les classes de 3e, et pour les seuls élèves de 3e au sein du groupe Taekw
 
 Dans ces mêmes tableaux (3e et groupe Taekwondo), deux colonnes apparaissent à la fin, à la place de la seule colonne « Note finale » habituelle :
 - **Compétence finale** : le niveau TB/S/F/I automatique (moyenne des séances), identique à l'ancienne colonne « Note finale ».
-- **Note finale /20** : la moyenne des notes chiffrées saisies avec le bouton « N » sur toutes les séances de ce tableau (affiche « · » tant qu'aucune note n'a été saisie).
+- **Note finale /20** : la moyenne des notes chiffrées saisies avec le bouton « N » sur toutes les séances de ce tableau (affiche « · » tant qu'aucune note n'a été saisie). Cette case est elle-même **cliquable** : vous pouvez y saisir directement une note finale (pratique si vous ne notez qu'à la fin, sans remplir de « N » séance par séance). Laisser le champ vide fait revenir à la moyenne automatique.
 
 ### Organisation par trimestre (Taekwondo et groupes Natation)
 

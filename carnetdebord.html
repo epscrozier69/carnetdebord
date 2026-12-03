@@ -398,7 +398,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-03-03';
+const BUILD_TAG = '2026-12-03-04';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const DAY_ABBR = ['Di','Lu','Ma','Me','Je','Ve','Sa'];
@@ -3225,8 +3225,10 @@ function renderSimpleEval(tab, act, activityLabel, key, evalObj, title, legendHt
     const fcol = finalVal ? LEVEL_COLOR[finalVal] : {bg:'#f1f5f9',fg:'#64748b'};
     html += `<td style="border-left:2px solid ${catColor};background:${mixWithWhite(catColor,0.5)};"><span class="cell-click" style="background:${fcol.bg};color:${fcol.fg};${override?'box-shadow:0 0 0 2px '+catColor+' inset;':'opacity:.7;'}" title="${override?"Note finale modifiée manuellement — cliquez pour cycler, repasse en automatique après I":"Note finale automatique (moyenne) — cliquez pour la modifier manuellement"}" onclick="cycleFinalOverride('${tab.id}','${escapeAct(activityLabel)}','${key}','${s.id}')">${finalVal||'·'}</span></td>`;
     if(hasAny3e){
+      const numOverride = (evalObj.numericFinalOverride||{})[s.id];
+      const hasNumOverride = numOverride!=null && numOverride!=='';
       const numFinal = numericFinalGrade(evalObj, s.id);
-      html += `<td style="background:${mixWithWhite(catColor,0.3)};text-align:center;font-weight:800;">${numFinal!==''?numFinal:'·'}</td>`;
+      html += `<td style="background:${mixWithWhite(catColor,0.3)};text-align:center;"><span class="cell-click" style="font-weight:800;${hasNumOverride?'box-shadow:0 0 0 2px '+catColor+' inset;':'opacity:.7;'}" title="${hasNumOverride?"Note finale saisie manuellement — cliquez pour la modifier (vide = retour à la moyenne auto)":"Moyenne automatique des notes N — cliquez pour la saisir ou la forcer manuellement"}" onclick="setNumericFinalOverride('${tab.id}','${escapeAct(activityLabel)}','${key}','${s.id}')">${numFinal!==''?numFinal:'·'}</span></td>`;
     }
     html += `</tr>`;
   });
@@ -3354,7 +3356,7 @@ function levelAverage(values){
   const avg = Math.round(nums.reduce((a,b)=>a+b,0)/nums.length);
   return {4:'TB',3:'S',2:'F',1:'I'}[avg] || '';
 }
-function numericFinalGrade(evalObj, studentId){
+function numericFinalAuto(evalObj, studentId){
   const vals = evalObj.seances
     .map(se=>(se.notes||{})[studentId])
     .filter(v=>v!=null && v!=='')
@@ -3362,6 +3364,23 @@ function numericFinalGrade(evalObj, studentId){
     .filter(n=>!isNaN(n));
   if(!vals.length) return '';
   return Math.round(vals.reduce((a,b)=>a+b,0)/vals.length*10)/10;
+}
+function numericFinalGrade(evalObj, studentId){
+  const override = (evalObj.numericFinalOverride||{})[studentId];
+  if(override!=null && override!=='') return override;
+  return numericFinalAuto(evalObj, studentId);
+}
+function setNumericFinalOverride(tabId, activityLabel, key, studentId){
+  const act = findActivity(tabId, activityLabel);
+  const evalObj = findSimpleEval(act, key);
+  if(!evalObj.numericFinalOverride) evalObj.numericFinalOverride = {};
+  const cur = evalObj.numericFinalOverride[studentId];
+  const val = prompt('Note finale /20 (laisser vide pour revenir à la moyenne automatique des N) :', cur!=null?cur:'');
+  if(val===null) return;
+  const trimmed = val.trim();
+  if(trimmed==='') delete evalObj.numericFinalOverride[studentId];
+  else evalObj.numericFinalOverride[studentId] = trimmed;
+  saveState(); renderApp();
 }
 function simpleFinalGrade(evalObj, studentId){
   const override = (evalObj.finalOverride||{})[studentId];
