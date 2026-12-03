@@ -398,7 +398,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-03-05';
+const BUILD_TAG = '2026-12-03-06';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const DAY_ABBR = ['Di','Lu','Ma','Me','Je','Ve','Sa'];
@@ -1172,36 +1172,61 @@ function editNatationSkillNote(tabId, activityLabel, skillId, studentId, btnEl){
   const se = skill.seances[0];
   const tab = state.tabs[tabId];
   const student = tab.students.find(s=>s.id===studentId);
-  notePopupCtx = {kind:'natationSkill', tabId, activityLabel, skillId, studentId};
+  const order = sortedStudents(tab.students).map(s=>s.id);
+  notePopupCtx = {kind:'natationSkill', tabId, activityLabel, skillId, studentId, columnKey:skillId, studentOrder:order};
   openNotePopupUI(student, se.marks[studentId] || '', btnEl);
 }
 function setNumericFinalOverridePopup(tabId, activityLabel, key, studentId, btnEl){
   const act = findActivity(tabId, activityLabel);
   const evalObj = findSimpleEval(act, key);
   const tab = state.tabs[tabId];
+  const taekwondo = isTaekwondoTab(tab);
+  const showNumNote3e = tab.niveau==='3';
+  const order = sortedStudents(tab.students).filter(s=> showNumNote3e || (taekwondo && studentIsNiveau3(s))).map(s=>s.id);
   const student = tab.students.find(s=>s.id===studentId);
   const cur = (evalObj.numericFinalOverride||{})[studentId];
-  notePopupCtx = {kind:'numericFinal', tabId, activityLabel, key, studentId};
+  notePopupCtx = {kind:'numericFinal', tabId, activityLabel, key, studentId, columnKey:key, studentOrder:order};
   openNotePopupUI(student, cur!=null?cur:'', btnEl);
+}
+function noteValueFor(ctx, studentId){
+  const act = findActivity(ctx.tabId, ctx.activityLabel);
+  if(ctx.kind==='natationSkill'){
+    const skill = act.evaluations.custom.find(c=>c.id===ctx.skillId);
+    return skill.seances[0].marks[studentId] || '';
+  }
+  const evalObj = findSimpleEval(act, ctx.key);
+  const ov = (evalObj.numericFinalOverride||{})[studentId];
+  return ov!=null ? ov : '';
 }
 function confirmNotePopup(){
   if(!notePopupCtx) return;
+  const ctx = notePopupCtx;
   const val = document.getElementById('notePopupInput').value.trim();
-  if(notePopupCtx.kind==='natationSkill'){
-    const {tabId, activityLabel, skillId, studentId} = notePopupCtx;
-    const act = findActivity(tabId, activityLabel);
-    const skill = act.evaluations.custom.find(c=>c.id===skillId);
-    skill.seances[0].marks[studentId] = val;
-  } else if(notePopupCtx.kind==='numericFinal'){
-    const {tabId, activityLabel, key, studentId} = notePopupCtx;
-    const act = findActivity(tabId, activityLabel);
-    const evalObj = findSimpleEval(act, key);
+  if(ctx.kind==='natationSkill'){
+    const act = findActivity(ctx.tabId, ctx.activityLabel);
+    const skill = act.evaluations.custom.find(c=>c.id===ctx.skillId);
+    skill.seances[0].marks[ctx.studentId] = val;
+  } else if(ctx.kind==='numericFinal'){
+    const act = findActivity(ctx.tabId, ctx.activityLabel);
+    const evalObj = findSimpleEval(act, ctx.key);
     if(!evalObj.numericFinalOverride) evalObj.numericFinalOverride = {};
-    if(val==='') delete evalObj.numericFinalOverride[studentId];
-    else evalObj.numericFinalOverride[studentId] = val;
+    if(val==='') delete evalObj.numericFinalOverride[ctx.studentId];
+    else evalObj.numericFinalOverride[ctx.studentId] = val;
   }
-  closeNotePopup();
-  saveState(); renderApp();
+  saveState();
+  const order = ctx.studentOrder || [];
+  const idx = order.indexOf(ctx.studentId);
+  const nextId = (idx>=0 && idx+1<order.length) ? order[idx+1] : null;
+  if(!nextId){ closeNotePopup(); renderApp(); return; }
+  const nextCtx = Object.assign({}, ctx, {studentId: nextId});
+  notePopupCtx = nextCtx;
+  renderApp();
+  const el = Array.from(document.querySelectorAll('[data-note-id]')).find(e=>e.dataset.noteId===(ctx.columnKey+'__'+nextId));
+  if(!el){ closeNotePopup(); return; }
+  el.scrollIntoView({block:'center', inline:'nearest'});
+  const tab = state.tabs[ctx.tabId];
+  const student = tab.students.find(s=>s.id===nextId);
+  openNotePopupUI(student, noteValueFor(ctx, nextId), el);
 }
 function closeNotePopup(){
   document.getElementById('notePopupOverlay').style.display = 'none';
@@ -2782,7 +2807,7 @@ function renderNatationCapacitesPerfGrid(tab, act, activityLabel){
       if(presenceBlocksGrading(presence, sk.id)){ html += `<td>${renderAttendanceOverride(presence)}</td>`; return; }
       const val = se.marks[s.id] || '';
       if(sk.gradeType==='number'){
-        html += `<td><span class="cell-click" style="background:${val?'#e0f2fe':'#f1f5f9'};color:${val?'#075985':'#64748b'}" onclick="editNatationSkillNote('${tab.id}','${escapeAct(activityLabel)}','${sk.id}','${s.id}',this)">${escapeHtml(val)||'·'}</span></td>`;
+        html += `<td><span class="cell-click" data-note-id="${escapeHtml(sk.id)}__${escapeHtml(s.id)}" style="background:${val?'#e0f2fe':'#f1f5f9'};color:${val?'#075985':'#64748b'}" onclick="editNatationSkillNote('${tab.id}','${escapeAct(activityLabel)}','${sk.id}','${s.id}',this)">${escapeHtml(val)||'·'}</span></td>`;
       } else {
         const col = val ? LEVEL_COLOR[val] : {bg:'#f1f5f9',fg:'#64748b'};
         html += `<td><span class="cell-click" style="background:${col.bg};color:${col.fg}" onclick="cycleNatationSkillGrade('${tab.id}','${escapeAct(activityLabel)}','${sk.id}','${s.id}')">${val||'·'}</span></td>`;
@@ -3250,7 +3275,7 @@ function renderSimpleEval(tab, act, activityLabel, key, evalObj, title, legendHt
         const numOverride = (evalObj.numericFinalOverride||{})[s.id];
         const hasNumOverride = numOverride!=null && numOverride!=='';
         const numFinal = numericFinalGrade(evalObj, s.id);
-        html += `<td style="background:${mixWithWhite(catColor,0.3)};text-align:center;"><span class="cell-click" style="font-weight:800;${hasNumOverride?'box-shadow:0 0 0 2px '+catColor+' inset;':'opacity:.7;'}" title="${hasNumOverride?"Note finale saisie manuellement — cliquez pour la modifier (vide = retour à la moyenne auto)":"Moyenne automatique des notes N — cliquez pour la saisir ou la forcer manuellement"}" onclick="setNumericFinalOverridePopup('${tab.id}','${escapeAct(activityLabel)}','${key}','${s.id}',this)">${numFinal!==''?numFinal:'·'}</span></td>`;
+        html += `<td style="background:${mixWithWhite(catColor,0.3)};text-align:center;"><span class="cell-click" data-note-id="${escapeHtml(key)}__${escapeHtml(s.id)}" style="font-weight:800;${hasNumOverride?'box-shadow:0 0 0 2px '+catColor+' inset;':'opacity:.7;'}" title="${hasNumOverride?"Note finale saisie manuellement — cliquez pour la modifier (vide = retour à la moyenne auto)":"Moyenne automatique des notes N — cliquez pour la saisir ou la forcer manuellement"}" onclick="setNumericFinalOverridePopup('${tab.id}','${escapeAct(activityLabel)}','${key}','${s.id}',this)">${numFinal!==''?numFinal:'·'}</span></td>`;
       } else {
         html += `<td style="background:#f1f5f9;"></td>`;
       }
