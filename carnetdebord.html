@@ -398,7 +398,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-03-02';
+const BUILD_TAG = '2026-12-03-03';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const DAY_ABBR = ['Di','Lu','Ma','Me','Je','Ve','Sa'];
@@ -1190,14 +1190,16 @@ function closeNotePopup(){
 function appelShowsClasseColumn(tab){
   if(tab.kind==='classe') return false;
   const n = normalize(tab.name);
-  if(n.includes('taekwondo')) return true;
+  if(isTaekwondoTab(tab)) return true;
   if(n.includes('futsal')) return true;
   if(n.includes('sport partage')) return true;
   if(isNatationJourTab(tab)) return true;
   return false;
 }
 function isTaekwondoTab(tab){
-  return tab.kind!=='classe' && normalize(tab.name).includes('taekwondo');
+  if(tab.kind==='classe') return false;
+  const n = normalize(tab.name);
+  return n.includes('taekwondo') || n.includes('tkw');
 }
 function studentIsNiveau3(s){
   return /^3/.test(normalize(s.classe||''));
@@ -3173,6 +3175,7 @@ function renderSimpleEval(tab, act, activityLabel, key, evalObj, title, legendHt
   const isCustom = key.startsWith('custom_');
   const taekwondo = isTaekwondoTab(tab);
   const showNumNote3e = tab.niveau==='3';
+  const hasAny3e = showNumNote3e || taekwondo;
   const dateOrder = getSimpleDateOrder(tab.id, activityLabel, key);
   const seancesSorted = [...evalObj.seances].sort((a,b)=> dateOrder==='desc' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date));
   let html = `<div style="background:${lightTint(catColor)};border-radius:16px;padding:4px;">
@@ -3195,7 +3198,10 @@ function renderSimpleEval(tab, act, activityLabel, key, evalObj, title, legendHt
       <button class="th-del" title="Supprimer cette évaluation" onclick="deleteSimpleSeance('${tab.id}','${escapeAct(activityLabel)}','${key}','${se.id}')">✕</button>
     </th>`;
   });
-  html += `<th style="background:${mixWithWhite(catColor,0.5)};color:${shadeColor(catColor,-35)};">Note finale</th>`;
+  html += `<th style="background:${mixWithWhite(catColor,0.5)};color:${shadeColor(catColor,-35)};">${hasAny3e?'Compétence finale':'Note finale'}</th>`;
+  if(hasAny3e){
+    html += `<th style="background:${mixWithWhite(catColor,0.3)};color:${shadeColor(catColor,-35)};">Note finale /20</th>`;
+  }
   html += `</tr></thead><tbody>`;
   students.forEach((s,idx)=>{
     const show3e = showNumNote3e || (taekwondo && studentIsNiveau3(s));
@@ -3218,6 +3224,10 @@ function renderSimpleEval(tab, act, activityLabel, key, evalObj, title, legendHt
     const finalVal = override || auto;
     const fcol = finalVal ? LEVEL_COLOR[finalVal] : {bg:'#f1f5f9',fg:'#64748b'};
     html += `<td style="border-left:2px solid ${catColor};background:${mixWithWhite(catColor,0.5)};"><span class="cell-click" style="background:${fcol.bg};color:${fcol.fg};${override?'box-shadow:0 0 0 2px '+catColor+' inset;':'opacity:.7;'}" title="${override?"Note finale modifiée manuellement — cliquez pour cycler, repasse en automatique après I":"Note finale automatique (moyenne) — cliquez pour la modifier manuellement"}" onclick="cycleFinalOverride('${tab.id}','${escapeAct(activityLabel)}','${key}','${s.id}')">${finalVal||'·'}</span></td>`;
+    if(hasAny3e){
+      const numFinal = numericFinalGrade(evalObj, s.id);
+      html += `<td style="background:${mixWithWhite(catColor,0.3)};text-align:center;font-weight:800;">${numFinal!==''?numFinal:'·'}</td>`;
+    }
     html += `</tr>`;
   });
   if(!students.length) html += `<tr><td class="empty" colspan="99">Aucun élève.</td></tr>`;
@@ -3343,6 +3353,15 @@ function levelAverage(values){
   if(!nums.length) return '';
   const avg = Math.round(nums.reduce((a,b)=>a+b,0)/nums.length);
   return {4:'TB',3:'S',2:'F',1:'I'}[avg] || '';
+}
+function numericFinalGrade(evalObj, studentId){
+  const vals = evalObj.seances
+    .map(se=>(se.notes||{})[studentId])
+    .filter(v=>v!=null && v!=='')
+    .map(v=>parseFloat(String(v).replace(',','.')))
+    .filter(n=>!isNaN(n));
+  if(!vals.length) return '';
+  return Math.round(vals.reduce((a,b)=>a+b,0)/vals.length*10)/10;
 }
 function simpleFinalGrade(evalObj, studentId){
   const override = (evalObj.finalOverride||{})[studentId];

@@ -92,7 +92,11 @@ Pour les classes de 3e, et pour les seuls élèves de 3e au sein du groupe Taekw
 
 1. Cliquez d'abord sur la case pour fixer un niveau (TB, S, F ou I).
 2. Cliquez sur **« − »** ou **« + »** pour nuancer ce niveau (ex. « S− », « S+ », « TB+ »). Cliquer à nouveau sur le même bouton retire la nuance. Cette nuance est purement indicative : elle s'affiche dans la case mais n'a aucun impact sur la « Note finale » automatique (calculée sur la base du niveau TB/S/F/I seul).
-3. Cliquez sur **« N »** pour saisir une **note sur 20** dans la fenêtre qui s'ouvre — pensé pour le contrôle continu du DNB qui demande une vraie note chiffrée. Le bouton « N » s'entoure d'un **cercle orange** dès qu'une note est enregistrée ; cliquez à nouveau dessus pour la consulter ou la modifier. Cette note est propre à chaque séance et chaque élève, et n'a elle non plus aucun impact sur le niveau TB/S/F/I ni sur la « Note finale ».
+3. Cliquez sur **« N »** pour saisir une **note sur 20** dans la fenêtre qui s'ouvre — pensé pour le contrôle continu du DNB qui demande une vraie note chiffrée. Le bouton « N » s'entoure d'un **cercle orange** dès qu'une note est enregistrée ; cliquez à nouveau dessus pour la consulter ou la modifier. Cette note est propre à chaque séance et chaque élève.
+
+Dans ces mêmes tableaux (3e et groupe Taekwondo), deux colonnes apparaissent à la fin, à la place de la seule colonne « Note finale » habituelle :
+- **Compétence finale** : le niveau TB/S/F/I automatique (moyenne des séances), identique à l'ancienne colonne « Note finale ».
+- **Note finale /20** : la moyenne des notes chiffrées saisies avec le bouton « N » sur toutes les séances de ce tableau (affiche « · » tant qu'aucune note n'a été saisie).
 
 ### Organisation par trimestre (Taekwondo et groupes Natation)
 
