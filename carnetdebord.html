@@ -322,6 +322,8 @@ body.starter-dragging .starter-drop-target{outline:2px dashed rgba(37,99,235,.5)
 .add-mini{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:transparent;color:#cbd5e1;font-size:.8rem;font-weight:800;line-height:1;border:none;cursor:pointer;padding:0;vertical-align:middle;opacity:.7;transition:.12s;}
 .add-mini:hover{background:#eef2ff;color:var(--primary);opacity:1;}
 .add-mini.has-note{opacity:1;color:#d97706;border:1.5px solid #d97706;background:#fffbeb;}
+.nuance-btn{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#fff;color:var(--ink-soft);font-size:.72rem;font-weight:800;line-height:1;border:1px solid var(--border);cursor:pointer;padding:0;flex-shrink:0;}
+.nuance-btn:hover{background:var(--primary-light);color:var(--primary);}
 .icon-btn{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;border:1px solid var(--border);background:#fff;cursor:pointer;font-size:.85rem;flex-shrink:0;transition:.15s;}
 .icon-btn:hover{transform:scale(1.08);}
 .icon-btn.edit{color:var(--primary);border-color:var(--primary-light);}
@@ -396,7 +398,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-02-13';
+const BUILD_TAG = '2026-12-03-01';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const DAY_ABBR = ['Di','Lu','Ma','Me','Je','Ve','Sa'];
@@ -3196,16 +3198,22 @@ function renderSimpleEval(tab, act, activityLabel, key, evalObj, title, legendHt
   html += `<th style="background:${mixWithWhite(catColor,0.5)};color:${shadeColor(catColor,-35)};">Note finale</th>`;
   html += `</tr></thead><tbody>`;
   students.forEach((s,idx)=>{
-    const showNumNote = showNumNote3e || (taekwondo && studentIsNiveau3(s));
+    const niveau3 = taekwondo && studentIsNiveau3(s);
+    const showNumNote = showNumNote3e && !taekwondo;
+    const showNuance = niveau3;
     html += `<tr><td class="num">${idx+1}</td><td class="${nameCellClass(idx)}">${escapeHtml(s.nomPrenom)}</td>`;
     seancesSorted.forEach(se=>{
       const presence = presenceForDate(act, se.date, s.id);
       if(presenceBlocksGrading(presence, key)){ html += `<td>${renderAttendanceOverride(presence)}</td>`; return; }
       const val = se.marks[s.id] || '';
-      const col = val ? LEVEL_COLOR[val] : {bg:'#f1f5f9',fg:'#64748b'};
+      const base = val.replace(/[+-]$/,'');
+      const col = base ? LEVEL_COLOR[base] : {bg:'#f1f5f9',fg:'#64748b'};
       const note = (se.notes||{})[s.id];
       const hasNote = note!=null && note!=='';
-      html += `<td><div class="appel-cell"><span class="cell-click" style="background:${col.bg};color:${col.fg}" onclick="cycleSimpleLevel('${tab.id}','${escapeAct(activityLabel)}','${key}','${se.id}','${s.id}')">${val||'·'}</span>${showNumNote?`<button class="add-mini${hasNote?' has-note':''}" style="${hasNote?'width:auto;min-width:20px;border-radius:9px;padding:0 4px;font-size:.68rem;':''}" title="${hasNote?('Note : '+escapeHtml(String(note))+'/20 — cliquer pour modifier'):'Saisir une note chiffrée'}" onclick="setSimpleSeanceNote('${tab.id}','${escapeAct(activityLabel)}','${key}','${se.id}','${s.id}')">${hasNote?escapeHtml(String(note)):'N'}</button>`:''}</div></td>`;
+      const minusBtn = `<button class="nuance-btn" title="Moins (ex: ${base||'S'}-)" onclick="nuanceSimpleLevel('${tab.id}','${escapeAct(activityLabel)}','${key}','${se.id}','${s.id}',-1)">−</button>`;
+      const plusBtn = `<button class="nuance-btn" title="Plus (ex: ${base||'S'}+)" onclick="nuanceSimpleLevel('${tab.id}','${escapeAct(activityLabel)}','${key}','${se.id}','${s.id}',1)">+</button>`;
+      const noteBtn = `<button class="add-mini${hasNote?' has-note':''}" style="${hasNote?'width:auto;min-width:20px;border-radius:9px;padding:0 4px;font-size:.68rem;':''}" title="${hasNote?('Note : '+escapeHtml(String(note))+'/20 — cliquer pour modifier'):'Saisir une note chiffrée'}" onclick="setSimpleSeanceNote('${tab.id}','${escapeAct(activityLabel)}','${key}','${se.id}','${s.id}')">${hasNote?escapeHtml(String(note)):'N'}</button>`;
+      html += `<td><div class="appel-cell">${showNuance?minusBtn:''}<span class="cell-click" style="background:${col.bg};color:${col.fg}" onclick="cycleSimpleLevel('${tab.id}','${escapeAct(activityLabel)}','${key}','${se.id}','${s.id}')">${val||'·'}</span>${showNuance?plusBtn:(showNumNote?noteBtn:'')}</div></td>`;
     });
     const auto = levelAverage(evalObj.seances.map(se=>se.marks[s.id]));
     const override = (evalObj.finalOverride||{})[s.id] || '';
@@ -3262,9 +3270,20 @@ function renameSimpleSeanceTitle(tabId, activityLabel, key, seanceId){
 function cycleSimpleLevel(tabId, activityLabel, key, seanceId, studentId){
   const act = findActivity(tabId, activityLabel);
   const se = findSimpleEval(act, key).seances.find(s=>s.id===seanceId);
-  const cur = se.marks[studentId] || '';
+  const cur = (se.marks[studentId] || '').replace(/[+-]$/,'');
   const idx = LEVEL_CYCLE.indexOf(cur);
   se.marks[studentId] = LEVEL_CYCLE[(idx+1)%LEVEL_CYCLE.length];
+  saveState(); renderApp();
+}
+function nuanceSimpleLevel(tabId, activityLabel, key, seanceId, studentId, delta){
+  const act = findActivity(tabId, activityLabel);
+  const se = findSimpleEval(act, key).seances.find(s=>s.id===seanceId);
+  const cur = se.marks[studentId] || '';
+  const base = cur.replace(/[+-]$/,'');
+  if(!base) return;
+  const curSuffix = cur.slice(base.length);
+  const nextSuffix = delta>0 ? (curSuffix==='+'?'':'+') : (curSuffix==='-'?'':'-');
+  se.marks[studentId] = base+nextSuffix;
   saveState(); renderApp();
 }
 function cycleFinalOverride(tabId, activityLabel, key, studentId){
@@ -3322,7 +3341,7 @@ function removeCriterion(tabId, activityLabel, key, index){
 
 /* ---- Récap ---- */
 function levelAverage(values){
-  const nums = values.map(v=>LEVEL_SCORE[v]).filter(n=>n!=null);
+  const nums = values.map(v=>LEVEL_SCORE[(v||'').replace(/[+-]$/,'')]).filter(n=>n!=null);
   if(!nums.length) return '';
   const avg = Math.round(nums.reduce((a,b)=>a+b,0)/nums.length);
   return {4:'TB',3:'S',2:'F',1:'I'}[avg] || '';
