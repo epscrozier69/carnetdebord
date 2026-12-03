@@ -86,23 +86,13 @@ Toutes ces catégories fonctionnent de la même façon :
 6. Pour créer une **nouvelle évaluation personnalisée** : dans Évaluations, cliquez sur « + Onglet », donnez un titre et listez les critères (texte libre séparé par des virgules) — un nouvel onglet apparaît avec le même fonctionnement que les autres.
 7. L'onglet **« 🎲 Tirer au sort »** de l'Échauffement théorique (4e et autres niveaux) désigne un élève au hasard à titre indicatif uniquement : cela n'empêche pas de noter n'importe quel autre élève.
 
-### Note chiffrée par séance (3e, hors Taekwondo)
+### Note chiffrée et nuance +/− par séance (3e)
 
-Pour les classes de 3e (hors groupe Taekwondo, qui a son propre système de nuance — voir ci-dessous), chaque case de séance (Attitude, Implication, Capacités, Performance, Rôles sociaux, évaluations personnalisées) affiche un petit bouton **« N »** à côté du niveau TB/S/F/I — pensé pour le contrôle continu du DNB qui demande une vraie note chiffrée :
-
-1. Cliquez sur **« N »** à côté de la case d'un élève, pour la séance voulue.
-2. Saisissez une **note sur 20** dans la fenêtre qui s'ouvre, puis validez.
-3. Le bouton « N » s'entoure d'un **cercle orange** dès qu'une note est enregistrée pour cette case ; cliquez à nouveau dessus pour la consulter ou la modifier.
-
-Cette note est propre à chaque séance et chaque élève, saisie manuellement, et n'a aucun impact sur le niveau TB/S/F/I ni sur la « Note finale » automatique de la même grille.
-
-### Nuance +/− du niveau (élèves de 3e au sein du groupe Taekwondo)
-
-Pour les seuls élèves de 3e au sein du groupe Taekwondo (reconnus via leur colonne « Classe » commençant par « 3 » — les autres niveaux du groupe n'ont pas ces boutons), chaque case de séance affiche deux petits boutons de part et d'autre du niveau TB/S/F/I : **« − »** à gauche et **« + »** à droite.
+Pour les classes de 3e, et pour les seuls élèves de 3e au sein du groupe Taekwondo (reconnus via leur colonne « Classe » commençant par « 3 » — les autres niveaux du groupe n'ont pas ces boutons), chaque case de séance (Attitude, Implication, Capacités, Performance, Rôles sociaux, évaluations personnalisées) affiche, autour du niveau TB/S/F/I : un bouton **« − »** à gauche, un bouton **« + »** puis un bouton **« N »** à droite.
 
 1. Cliquez d'abord sur la case pour fixer un niveau (TB, S, F ou I).
-2. Cliquez sur **« + »** pour nuancer vers le haut (ex. « S+ »), ou sur **« − »** pour nuancer vers le bas (ex. « S− »). Cliquer à nouveau sur le même bouton retire la nuance.
-3. Cette nuance est purement indicative : elle s'affiche dans la case mais n'a aucun impact sur la « Note finale » automatique (calculée sur la base du niveau TB/S/F/I seul).
+2. Cliquez sur **« − »** ou **« + »** pour nuancer ce niveau (ex. « S− », « S+ », « TB+ »). Cliquer à nouveau sur le même bouton retire la nuance. Cette nuance est purement indicative : elle s'affiche dans la case mais n'a aucun impact sur la « Note finale » automatique (calculée sur la base du niveau TB/S/F/I seul).
+3. Cliquez sur **« N »** pour saisir une **note sur 20** dans la fenêtre qui s'ouvre — pensé pour le contrôle continu du DNB qui demande une vraie note chiffrée. Le bouton « N » s'entoure d'un **cercle orange** dès qu'une note est enregistrée ; cliquez à nouveau dessus pour la consulter ou la modifier. Cette note est propre à chaque séance et chaque élève, et n'a elle non plus aucun impact sur le niveau TB/S/F/I ni sur la « Note finale ».
 
 ### Organisation par trimestre (Taekwondo et groupes Natation)
 

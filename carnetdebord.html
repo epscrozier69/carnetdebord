@@ -398,7 +398,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-03-01';
+const BUILD_TAG = '2026-12-03-02';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const DAY_ABBR = ['Di','Lu','Ma','Me','Je','Ve','Sa'];
@@ -3198,9 +3198,7 @@ function renderSimpleEval(tab, act, activityLabel, key, evalObj, title, legendHt
   html += `<th style="background:${mixWithWhite(catColor,0.5)};color:${shadeColor(catColor,-35)};">Note finale</th>`;
   html += `</tr></thead><tbody>`;
   students.forEach((s,idx)=>{
-    const niveau3 = taekwondo && studentIsNiveau3(s);
-    const showNumNote = showNumNote3e && !taekwondo;
-    const showNuance = niveau3;
+    const show3e = showNumNote3e || (taekwondo && studentIsNiveau3(s));
     html += `<tr><td class="num">${idx+1}</td><td class="${nameCellClass(idx)}">${escapeHtml(s.nomPrenom)}</td>`;
     seancesSorted.forEach(se=>{
       const presence = presenceForDate(act, se.date, s.id);
@@ -3213,7 +3211,7 @@ function renderSimpleEval(tab, act, activityLabel, key, evalObj, title, legendHt
       const minusBtn = `<button class="nuance-btn" title="Moins (ex: ${base||'S'}-)" onclick="nuanceSimpleLevel('${tab.id}','${escapeAct(activityLabel)}','${key}','${se.id}','${s.id}',-1)">−</button>`;
       const plusBtn = `<button class="nuance-btn" title="Plus (ex: ${base||'S'}+)" onclick="nuanceSimpleLevel('${tab.id}','${escapeAct(activityLabel)}','${key}','${se.id}','${s.id}',1)">+</button>`;
       const noteBtn = `<button class="add-mini${hasNote?' has-note':''}" style="${hasNote?'width:auto;min-width:20px;border-radius:9px;padding:0 4px;font-size:.68rem;':''}" title="${hasNote?('Note : '+escapeHtml(String(note))+'/20 — cliquer pour modifier'):'Saisir une note chiffrée'}" onclick="setSimpleSeanceNote('${tab.id}','${escapeAct(activityLabel)}','${key}','${se.id}','${s.id}')">${hasNote?escapeHtml(String(note)):'N'}</button>`;
-      html += `<td><div class="appel-cell">${showNuance?minusBtn:''}<span class="cell-click" style="background:${col.bg};color:${col.fg}" onclick="cycleSimpleLevel('${tab.id}','${escapeAct(activityLabel)}','${key}','${se.id}','${s.id}')">${val||'·'}</span>${showNuance?plusBtn:(showNumNote?noteBtn:'')}</div></td>`;
+      html += `<td><div class="appel-cell">${show3e?minusBtn:''}<span class="cell-click" style="background:${col.bg};color:${col.fg}" onclick="cycleSimpleLevel('${tab.id}','${escapeAct(activityLabel)}','${key}','${se.id}','${s.id}')">${val||'·'}</span>${show3e?plusBtn+noteBtn:''}</div></td>`;
     });
     const auto = levelAverage(evalObj.seances.map(se=>se.marks[s.id]));
     const override = (evalObj.finalOverride||{})[s.id] || '';
