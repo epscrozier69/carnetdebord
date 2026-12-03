@@ -384,6 +384,18 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
       <button class="btn small" onclick="confirmNotePopup()">OK</button>
     </div>
   </div>
+  <div id="pasteTableModal" class="modal-overlay" style="display:none;" onclick="if(event.target===this) closePasteTableModal()">
+    <div class="modal-box">
+      <h2>📋 Coller un tableau de notes</h2>
+      <p class="legend">Collez ici un tableau copié depuis Excel/Word : la 1<sup>re</sup> colonne doit contenir le nom de l'élève (identique à « Nom Prénom » dans l'appli), chaque colonne suivante est une compétence (son titre devient le nom de la compétence — une nouvelle est créée si elle n'existe pas encore, sinon les notes s'ajoutent à la compétence existante du même nom).</p>
+      <p class="legend">Notes reconnues : <strong>TB</strong> ou <strong>TBM</strong>, <strong>S</strong>, <strong>F</strong>, <strong>I</strong>, avec un <strong>+</strong> ou <strong>-</strong> optionnel (ex. « TBM+ », « S- » — un double « ++ »/« -- » est ramené à un seul). « ABS » et les cases vides sont ignorées.</p>
+      <textarea id="pasteTableInput" class="rawpaste" placeholder="Nom	Exercice 1	Exercice 2	Exercice 3	Combat&#10;Dupont Marielle	TBM	S+	TBM-	ABS&#10;..."></textarea>
+      <div class="modal-foot">
+        <button class="btn secondary" onclick="closePasteTableModal()">Annuler</button>
+        <button class="btn" onclick="confirmPasteTable()">Importer</button>
+      </div>
+    </div>
+  </div>
   <button class="hbtn" id="legendToggleBtn" title="Afficher/masquer les bandeaux d'aide (pour gagner de la place)" onclick="toggleLegends()">ℹ️ Aide</button>
   <button class="hbtn" id="syncStatusBtn" onclick="openSyncModal()">🔄 Synchro : non configurée</button>
   <button class="hbtn primary2" onclick="openImportModal()">+ Importer une classe / un groupe</button>
@@ -398,7 +410,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-03-06';
+const BUILD_TAG = '2026-12-03-07';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const DAY_ABBR = ['Di','Lu','Ma','Me','Je','Ve','Sa'];
@@ -2849,6 +2861,7 @@ function renderEvaluations(tab, act, activityLabel){
     tabsHtml += `<button class="${nav.evalCat===c.id?'active':''}" style="--cat:${color}" onclick="setNav({evalCat:'${c.id}'})">${escapeHtml(c.title)}</button>`;
   });
   tabsHtml += `<button class="add" onclick="addCustomEval('${tab.id}','${escapeAct(activityLabel)}')">+ Onglet</button>`;
+  tabsHtml += `<button class="add" title="Coller un tableau (Excel/Word) pour créer plusieurs compétences et remplir les notes de tous les élèves d'un coup" onclick="openPasteTableModal('${tab.id}','${escapeAct(activityLabel)}')">📋 Coller un tableau</button>`;
   tabsHtml += `<button class="${nav.evalCat==='recap'?'active':''}" style="--cat:${EVAL_CAT_COLOR.recap}" onclick="setNav({evalCat:'recap'})">🏁 Récap</button>`;
   tabsHtml += `</div>`;
 
@@ -2890,6 +2903,62 @@ function addCustomEval(tabId, activityLabel){
   act.evaluations.custom.push({id, title, criteria, seances:[]});
   saveState();
   setNav({evalCat:id});
+}
+let pasteTableCtx = null;
+function openPasteTableModal(tabId, activityLabel){
+  pasteTableCtx = {tabId, activityLabel};
+  document.getElementById('pasteTableInput').value = '';
+  document.getElementById('pasteTableModal').style.display = 'flex';
+}
+function closePasteTableModal(){
+  document.getElementById('pasteTableModal').style.display = 'none';
+  pasteTableCtx = null;
+}
+function parseGradeValue(raw){
+  const up = String(raw||'').trim().toUpperCase();
+  if(!up || up==='ABS' || up==='ABSENT') return '';
+  const m = up.match(/^(TBM|TB|S|F|I)([+-]{0,2})$/);
+  if(!m) return '';
+  const base = m[1]==='TBM' ? 'TB' : m[1];
+  return base + (m[2] ? m[2][0] : '');
+}
+function confirmPasteTable(){
+  if(!pasteTableCtx) return;
+  const {tabId, activityLabel} = pasteTableCtx;
+  const raw = document.getElementById('pasteTableInput').value;
+  const lines = raw.split(/\r?\n/).map(l=>l.trim()).filter(l=>l.length);
+  if(lines.length<2){ alert("Collez au moins une ligne de titres de colonnes et une ligne par élève."); return; }
+  const splitLine = l => l.includes('\t') ? l.split('\t') : l.split(/ {2,}|,/);
+  const header = splitLine(lines[0]).map(h=>h.trim());
+  const compNames = header.slice(1).filter(Boolean);
+  if(!compNames.length){ alert("Aucune colonne de compétence détectée après la 1ère colonne (nom)."); return; }
+  const act = findActivity(tabId, activityLabel);
+  const tab = state.tabs[tabId];
+  const comps = compNames.map(name=>{
+    let existing = act.evaluations.custom.find(c=>normalize(c.title)===normalize(name));
+    if(!existing){
+      existing = {id:'custom_'+uid(), title:name, criteria:[], seances:[{id:uid(), date:todayISO(), marks:{}, title:''}]};
+      act.evaluations.custom.push(existing);
+    }
+    if(!existing.seances.length) existing.seances.push({id:uid(), date:todayISO(), marks:{}, title:''});
+    return existing;
+  });
+  const unmatched = [];
+  for(let i=1;i<lines.length;i++){
+    const cells = splitLine(lines[i]);
+    const name = (cells[0]||'').trim();
+    if(!name) continue;
+    const student = tab.students.find(s=>normalize(s.nomPrenom)===normalize(name));
+    if(!student){ unmatched.push(name); continue; }
+    comps.forEach((comp,ci)=>{
+      const grade = parseGradeValue(cells[ci+1]);
+      if(grade) comp.seances[0].marks[student.id] = grade;
+    });
+  }
+  saveState();
+  closePasteTableModal();
+  setNav({evalCat:comps[0].id});
+  if(unmatched.length) alert("Élèves non reconnus (vérifiez l'orthographe exacte « Nom Prénom ») :\n"+unmatched.join('\n'));
 }
 function renameCustomEval(tabId, activityLabel, key){
   const act = findActivity(tabId, activityLabel);
