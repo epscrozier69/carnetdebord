@@ -10,9 +10,15 @@ L'application est un fichier HTML unique (`carnetdebord.html`), sans installatio
 - Sur ordinateur ou tablette, elle s'ouvre dans n'importe quel navigateur moderne (Chrome, Safari, Edge...), soit en ouvrant directement le fichier, soit via l'adresse d'hébergement GitHub Pages.
 - Le titre de l'onglet navigateur affiche « EPS Joliot Curie - Carnet de bord », et l'en-tête de l'application affiche « 🏐 EPS Joliot Curie — Carnet de bord ».
 
-### 1.2 Fonctionnement hors-ligne (PWA)
+### 1.2 Fonctionnement hors-ligne et installation comme application (PWA)
 
-L'application s'enregistre comme application web progressive via `sw.js` : une fois chargée une première fois avec une connexion internet, elle continue de fonctionner **hors connexion** (le navigateur sert les fichiers et données déjà en cache). Le bouton de statut en haut à droite indique « 📴 Hors ligne — données enregistrées ici, envoi dès le retour du réseau » quand il n'y a pas de connexion : les saisies continuent normalement en local, et seront synchronisées automatiquement dès que le réseau revient.
+L'application s'enregistre comme application web progressive (PWA) via `sw.js` : une fois chargée une première fois avec une connexion internet, elle continue de fonctionner **hors connexion** (le navigateur sert les fichiers et données déjà en cache). Le bouton de statut en haut à droite indique « 📴 Hors ligne — données enregistrées ici, envoi dès le retour du réseau » quand il n'y a pas de connexion : les saisies continuent normalement en local, et seront synchronisées automatiquement dès que le réseau revient.
+
+Grâce au fichier `manifest.json` et aux icônes (`icons/`), l'application peut aussi être **installée** comme une vraie application, avec sa propre icône et sans barre d'adresse autour :
+- **Sur tablette/téléphone Android (Chrome)** : ouvrir l'adresse de l'application, puis menu ⋮ → « Installer l'application » (ou « Ajouter à l'écran d'accueil »). Une icône « Carnet EPS » apparaît alors sur l'écran d'accueil, et l'app s'ouvre en plein écran comme une app native.
+- **Sur ordinateur (Chrome / Edge)** : une icône d'installation ⊕ apparaît dans la barre d'adresse ; cliquer dessus puis « Installer » ajoute l'application au menu Démarrer / dock, avec sa propre fenêtre.
+
+Une fois installée, l'icône sur l'écran d'accueil ou le bureau ouvre directement l'application (plus besoin de passer par le navigateur ou de retrouver l'onglet), et le fonctionnement hors-ligne décrit ci-dessus reste identique.
 
 ### 1.3 Toutes les données restent sur l'appareil
 

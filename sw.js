@@ -1,6 +1,17 @@
-const CACHE_NAME = 'carnetdebord-cache-v5';
+const CACHE_NAME = 'carnetdebord-cache-v6';
+const PRECACHE_URLS = [
+  './carnetdebord.html',
+  './manifest.json',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-maskable-192.png',
+  './icons/icon-maskable-512.png'
+];
 
 self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS)).catch(() => {})
+  );
   self.skipWaiting();
 });
 
