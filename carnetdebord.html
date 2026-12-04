@@ -415,7 +415,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-04-07';
+const BUILD_TAG = '2026-12-04-08';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const DAY_ABBR = ['Di','Lu','Ma','Me','Je','Ve','Sa'];
@@ -3659,10 +3659,8 @@ const appMutationObserver = new MutationObserver(scheduleFit);
 appMutationObserver.observe(document.getElementById('app'), {childList:true, subtree:true});
 window.addEventListener('resize', scheduleFit);
 window.addEventListener('orientationchange', scheduleFit);
-window.addEventListener('scroll', scheduleFit, {passive:true});
 if(window.visualViewport){
   window.visualViewport.addEventListener('resize', scheduleFit);
-  window.visualViewport.addEventListener('scroll', scheduleFit);
 }
 renderApp();
 scheduleFit();
