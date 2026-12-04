@@ -415,7 +415,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-04-02';
+const BUILD_TAG = '2026-12-04-03';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const DAY_ABBR = ['Di','Lu','Ma','Me','Je','Ve','Sa'];
@@ -3640,7 +3640,15 @@ let fitScheduled = false;
 function scheduleFit(){
   if(fitScheduled) return;
   fitScheduled = true;
-  requestAnimationFrame(()=>{ fitScheduled = false; fitTableScrolls('observer'); });
+  requestAnimationFrame(()=>{
+    fitTableScrolls('observer');
+    // Un deuxième passage juste après : sur certains Android, la barre
+    // d'adresse/les barres système finissent de se stabiliser juste après
+    // l'affichage, et la première mesure peut être légèrement fausse. Ce
+    // second passage corrige ça tout seul (au lieu d'attendre que l'utilisateur
+    // touche l'écran, ce qui déclenchait un recalcul par effet de bord).
+    requestAnimationFrame(()=>{ fitScheduled = false; fitTableScrolls('observer-settle'); });
+  });
 }
 const appMutationObserver = new MutationObserver(scheduleFit);
 appMutationObserver.observe(document.getElementById('app'), {childList:true, subtree:true});
@@ -3651,6 +3659,11 @@ if(window.visualViewport){
   window.visualViewport.addEventListener('resize', scheduleFit);
   window.visualViewport.addEventListener('scroll', scheduleFit);
 }
+// Filet de sécurité : un réajustement discret et peu coûteux toutes les
+// 800ms, pour rattraper automatiquement tout cas où aucun des déclencheurs
+// ci-dessus ne se serait produit (sans quoi il fallait toucher l'écran pour
+// que l'ajustement se fasse).
+setInterval(()=>{ if(!fitScheduled) fitTableScrolls('poll'); }, 800);
 renderApp();
 scheduleFit();
 const buildTagEl = document.getElementById('buildTag');
