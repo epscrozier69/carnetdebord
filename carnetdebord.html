@@ -415,7 +415,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-04-03';
+const BUILD_TAG = '2026-12-04-04';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const DAY_ABBR = ['Di','Lu','Ma','Me','Je','Ve','Sa'];
@@ -3573,24 +3573,29 @@ function autoShrinkRows(el, boxHeight){
   const rows = table.rows.length;
   if(!rows) return;
   const cacheKey = table.tBodies[0] ? table.tBodies[0].rows.length : rows;
+  const applyPad = (p)=>{
+    const font = Math.min(22, p*0.45);
+    table.style.setProperty('--row-extra-pad', p.toFixed(1)+'px');
+    table.style.setProperty('--row-extra-font', font.toFixed(1)+'px');
+    return font;
+  };
   let pad = parseFloat(table.style.getPropertyValue('--row-extra-pad')) || 0;
   let diff = boxHeight - table.scrollHeight;
   if(Math.abs(diff) <= 4) return;
-  // Iterate with real measurements: font-size growth also adds line-height
-  // on top of the padding we add, so a single formula-based step tends to
-  // overshoot. Re-measuring after each trial corrects for that empirically
-  // instead of guessing the line-height contribution.
-  for(let i=0; i<8 && Math.abs(diff) > 4; i++){
-    // Le plancher négatif permet de resserrer les lignes en dessous de leur
-    // taille de base (police + icônes) quand beaucoup d'élèves doivent tenir
-    // sur l'écran ; les tailles minimales absolues sont garanties côté CSS
-    // (clamp) pour que rien ne devienne illisible ni invisible.
-    pad = Math.max(-16, Math.min(60, pad + diff/(rows*2)));
-    const font = Math.min(22, pad*0.45);
-    table.style.setProperty('--row-extra-pad', pad.toFixed(1)+'px');
-    table.style.setProperty('--row-extra-font', font.toFixed(1)+'px');
-    diff = boxHeight - table.scrollHeight;
+  // Recherche par dichotomie plutôt que par pas proportionnel : la hauteur
+  // des lignes est strictement croissante avec pad, donc la dichotomie
+  // converge toujours vers la même valeur stable, sans jamais osciller
+  // entre deux états (c'était le bug : des passages répétés — observer,
+  // sondage périodique — tombaient sur des résultats différents à chaque
+  // fois et faisaient clignoter le tableau entre deux tailles).
+  let lo = -16, hi = 60;
+  for(let i=0; i<10; i++){
+    const mid = (lo+hi)/2;
+    applyPad(mid);
+    if(table.scrollHeight <= boxHeight) lo = mid; else hi = mid;
   }
+  pad = lo;
+  applyPad(pad);
   rowStretchCache[cacheKey] = {pad: pad.toFixed(1), font: Math.min(22, pad*0.45).toFixed(1)};
 }
 let fitLog = [];
