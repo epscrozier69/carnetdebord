@@ -415,7 +415,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-04-09';
+const BUILD_TAG = '2026-12-04-10';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const DAY_ABBR = ['Di','Lu','Ma','Me','Je','Ve','Sa'];
@@ -3579,16 +3579,15 @@ function autoShrinkRows(el, boxHeight){
     table.style.setProperty('--row-extra-font', font.toFixed(1)+'px');
     return font;
   };
-  // Une fois calculée pour un nombre de lignes donné, la taille ne bouge
-  // plus tant que l'écran ne change pas vraiment de taille (rotation,
-  // redimensionnement) : sinon, la moindre variation passagère de la
-  // hauteur disponible (ex. le bandeau "Synchro en cours..." qui change
-  // légèrement de hauteur pendant une synchro) refaisait tout le calcul
-  // et donnait un résultat différent à chaque fois — tantôt trop grand,
-  // tantôt trop petit. Le cache est vidé uniquement sur un vrai
-  // redimensionnement (voir plus bas), jamais sur un simple ré-affichage.
-  const cached = rowStretchCache[cacheKey];
-  if(cached){ applyPad(parseFloat(cached.pad)); return; }
+  // Remarque : on recalcule toujours pour CE tableau précis (et pas
+  // seulement pour son nombre de lignes) — deux activités peuvent avoir le
+  // même nombre d'élèves mais un en-tête différent (plus ou moins de
+  // lignes selon le nombre de séances/colonnes), qui a besoin d'une place
+  // différente ; se fier uniquement au nombre de lignes donnait un
+  // affichage incohérent d'une activité à l'autre pour la même classe. La
+  // stabilité (ne pas recalculer pendant qu'un bandeau au-dessus change
+  // momentanément de hauteur, ex. pendant une synchro) est assurée en amont
+  // par un anti-rebond sur le déclenchement du calcul, pas ici.
   // Recherche par dichotomie plutôt que par pas proportionnel : la hauteur
   // des lignes est strictement croissante avec pad, donc la dichotomie
   // converge toujours vers la même valeur stable pour une hauteur donnée.
@@ -3652,11 +3651,17 @@ function toggleFitDebugPanel(){
   panel.style.display = panel.style.display==='none' ? 'block' : 'none';
   if(panel.style.display==='block') renderFitDebugPanel();
 }
-let fitScheduled = false;
+let fitDebounceTimer = null;
 function scheduleFit(){
-  if(fitScheduled) return;
-  fitScheduled = true;
-  requestAnimationFrame(()=>{ fitScheduled = false; fitTableScrolls('observer'); });
+  // Anti-rebond : pendant une synchro, plusieurs réaffichages peuvent se
+  // suivre en une fraction de seconde (bandeau de statut qui change,
+  // données qui arrivent) ; on attend que ça se calme avant de mesurer,
+  // au lieu de recalculer sur un état transitoire à chaque fois (c'était
+  // la cause de l'instabilité : tantôt trop grand, tantôt trop petit).
+  clearTimeout(fitDebounceTimer);
+  fitDebounceTimer = setTimeout(()=>{
+    requestAnimationFrame(()=>{ fitTableScrolls('observer'); });
+  }, 150);
 }
 const appMutationObserver = new MutationObserver(scheduleFit);
 appMutationObserver.observe(document.getElementById('app'), {childList:true, subtree:true});
