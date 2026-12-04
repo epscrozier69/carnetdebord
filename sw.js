@@ -1,6 +1,7 @@
-const CACHE_NAME = 'carnetdebord-cache-v7';
+const CACHE_NAME = 'carnetdebord-cache-v8';
+const SHELL_URL = './carnetdebord.html';
 const PRECACHE_URLS = [
-  './carnetdebord.html',
+  SHELL_URL,
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -10,7 +11,17 @@ const PRECACHE_URLS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS)).catch(() => {})
+    caches.open(CACHE_NAME).then((cache) =>
+      // La page principale est mise en cache en priorité et de façon
+      // bloquante : sans elle, impossible d'ouvrir l'appli hors connexion.
+      // Les autres fichiers (manifest, icônes) sont mis en cache "au mieux" :
+      // l'échec d'un seul d'entre eux ne doit plus annuler tout le cache
+      // (c'était le bug : cache.addAll() annulait tout si une seule icône
+      // échouait, laissant l'appli sans aucune copie hors-ligne).
+      cache.add(SHELL_URL).then(() =>
+        Promise.allSettled(PRECACHE_URLS.map((url) => cache.add(url)))
+      )
+    ).catch(() => {})
   );
   self.skipWaiting();
 });
@@ -45,7 +56,7 @@ self.addEventListener('fetch', (event) => {
         return fetch(req, { cache: 'no-store' }).then((res) => {
           if (res && res.ok) caches.open(CACHE_NAME).then((cache) => cache.put(req, res.clone()));
           return res;
-        });
+        }).catch(() => caches.match(SHELL_URL));
       })
     );
     return;
