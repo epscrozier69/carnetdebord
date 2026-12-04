@@ -58,7 +58,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   --i-fg:#ffffff;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-html,body{margin:0;padding:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;touch-action:manipulation;overflow-anchor:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow-x:hidden;}
+html,body{margin:0;padding:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;touch-action:manipulation;overflow-anchor:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
 input,textarea,select{-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default;}
 body{
   min-height:100vh;
@@ -105,13 +105,6 @@ header.app-header h1{
   transition:.15s;
 }
 .hbtn:hover{background:rgba(255,255,255,.26);transform:translateY(-1px);}
-#syncStatusBtn{
-  width:220px;
-  max-width:220px;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  text-align:left;
-}
 .hbtn.danger{background:rgba(239,68,68,.3);border-color:rgba(239,68,68,.65);}
 .hbtn.primary2{background:linear-gradient(135deg,#06b6d4,#0891b2);border-color:#0891b2;color:#043138;font-weight:800;box-shadow:0 2px 10px rgba(6,182,212,.45);}
 .hbtn.primary2:hover{box-shadow:0 4px 14px rgba(6,182,212,.55);}
@@ -200,7 +193,6 @@ body.hide-legend .legend{display:none;}
 .table-scroll{
   overflow:auto;
   overflow-anchor:none;
-  width:100%;
 }
 .table-scroll::-webkit-scrollbar{width:10px;height:10px;}
 .table-scroll::-webkit-scrollbar-track{background:var(--primary-light);}
@@ -210,10 +202,10 @@ table.data{
   border-spacing:0;
   width:auto;
   table-layout:auto;
-  font-size:clamp(.5rem, calc(.82rem + var(--row-extra-font,0px)), 2rem);
+  font-size:calc(.82rem + var(--row-extra-font,0px));
 }
 table.data th,table.data td{
-  padding:clamp(0px, calc(2px + var(--row-extra-pad,0px)), 40px) 7px;
+  padding:calc(2px + var(--row-extra-pad,0px)) 7px;
   border-bottom:1px solid var(--border);
   border-right:1px solid var(--border);
   white-space:nowrap;
@@ -224,7 +216,7 @@ table.data th,table.data td{
 table.data th{
   position:sticky;top:0;
   color:#fff;
-  font-size:clamp(.45rem, calc(.74rem + var(--row-extra-font,0px)), 1.6rem);
+  font-size:calc(.74rem + var(--row-extra-font,0px));
   text-transform:uppercase;
   letter-spacing:.3px;
   z-index:3;
@@ -237,7 +229,7 @@ table.data td.num,table.data th.num{
   text-align:center;
   font-weight:700;
   color:var(--ink-soft);
-  font-size:clamp(.45rem, calc(.74rem + var(--row-extra-font,0px)), 1.6rem);
+  font-size:calc(.74rem + var(--row-extra-font,0px));
 }
 table.data th.num{background:var(--primary-dark);color:#fff;z-index:5;}
 table.data tr:nth-child(even) td.num{background:#e8ebf5;}
@@ -251,7 +243,7 @@ table.data td.name,table.data th.name{
   width:auto;
   white-space:nowrap;
   line-height:1.15;
-  font-size:clamp(.45rem, calc(.76rem + var(--row-extra-font,0px)), 1.6rem);
+  font-size:calc(.76rem + var(--row-extra-font,0px));
   box-shadow:2px 0 4px rgba(0,0,0,.04);
 }
 table.data th.name{background:var(--primary-dark);color:#fff;z-index:5;}
@@ -259,18 +251,18 @@ table.data tr:nth-child(even) td{background:#e8ebf5;}
 table.data tr:nth-child(even) td.name{background:#dde1f2;}
 table.data tbody tr:hover td.num,table.data tbody tr:hover td.name{background:#bae6fd!important;}
 
-.cell-click{cursor:pointer;border-radius:7px;padding:clamp(0px, calc(2px + var(--row-extra-pad,0px)), 20px) clamp(2px, calc(7px + var(--row-extra-pad,0px)*.5), 20px);display:inline-block;min-width:clamp(14px, calc(26px + var(--row-extra-pad,0px)), 26px);font-weight:800;box-shadow:0 1px 2px rgba(0,0,0,.1);transition:.12s;}
+.cell-click{cursor:pointer;border-radius:7px;padding:2px 7px;display:inline-block;min-width:26px;font-weight:800;box-shadow:0 1px 2px rgba(0,0,0,.1);transition:.12s;}
 @media (hover:hover){
   .cell-click:hover{outline:2px solid rgba(67,56,202,.3);transform:scale(1.06);}
 }
 .cell-click:active{outline:2px solid rgba(67,56,202,.3);}
-.appel-cell{display:flex;align-items:center;justify-content:center;gap:clamp(0px, calc(4px + var(--row-extra-pad,0px)*.5), 4px);flex-wrap:nowrap;}
+.appel-cell{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:nowrap;}
 .incbtn{
   border:1px solid var(--border);
   background:#fff;
   color:var(--ink-soft);
-  font-size:clamp(.45rem, calc(.62rem + var(--row-extra-font,0px)), .62rem);
-  padding:clamp(0px, calc(1px + var(--row-extra-pad,0px)*.3), 1px) clamp(1px, calc(4px + var(--row-extra-pad,0px)*.3), 4px);
+  font-size:.62rem;
+  padding:1px 4px;
   border-radius:4px;
   line-height:1.3;
 }
@@ -290,8 +282,8 @@ body.starter-dragging .starter-drop-target{outline:2px dashed rgba(37,99,235,.5)
 .chip-toggle.on{background:var(--chip,#475569);color:#fff;}
 .chip-toggle:hover{transform:translateY(-1px);}
 .inc-add{
-  width:clamp(11px, calc(20px + var(--row-extra-pad,0px)*1.3), 20px);
-  height:clamp(11px, calc(20px + var(--row-extra-pad,0px)*1.3), 20px);
+  width:20px;
+  height:20px;
   flex-shrink:0;
   -webkit-appearance:none;
   -moz-appearance:none;
@@ -299,7 +291,7 @@ body.starter-dragging .starter-drop-target{outline:2px dashed rgba(37,99,235,.5)
   border:none;
   background:transparent;
   color:#cbd5e1;
-  font-size:clamp(.45rem, calc(.8rem + var(--row-extra-font,0px)), .8rem);
+  font-size:.8rem;
   font-weight:800;
   padding:0;
   border-radius:50%;
@@ -327,7 +319,7 @@ body.starter-dragging .starter-drop-target{outline:2px dashed rgba(37,99,235,.5)
 .pill.active{background:linear-gradient(135deg,var(--primary),#6d28d9);color:#fff;border-color:var(--primary);box-shadow:0 2px 8px rgba(67,56,202,.35);}
 .pill input{border:none;background:transparent;font-weight:600;width:100px;}
 
-.badge{display:inline-block;padding:clamp(0px, calc(2px + var(--row-extra-pad,0px)*.3), 2px) clamp(2px, calc(9px + var(--row-extra-pad,0px)*.5), 9px);border-radius:7px;font-size:clamp(.45rem, calc(.72rem + var(--row-extra-font,0px)), .72rem);font-weight:800;box-shadow:0 1px 2px rgba(0,0,0,.08);}
+.badge{display:inline-block;padding:2px 9px;border-radius:7px;font-size:.72rem;font-weight:800;box-shadow:0 1px 2px rgba(0,0,0,.08);}
 .th-del{position:absolute;top:3px;right:3px;width:17px;height:17px;line-height:15px;display:flex;align-items:center;justify-content:center;background:#ef4444;border:1px solid rgba(255,255,255,.6);color:#fff;border-radius:50%;font-size:.6rem;font-weight:800;padding:0;cursor:pointer;transition:.15s;}
 .th-del:hover{background:#b91c1c;}
 .col-count{font-size:.66rem;font-weight:800;background:rgba(255,255,255,.25);border-radius:5px;padding:1px 6px;margin-bottom:2px;display:inline-block;}
@@ -378,14 +370,14 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 @media (max-width:800px){
   header.app-header h1{font-size:.92rem;}
-  table.data{font-size:clamp(.5rem, calc(.74rem + var(--row-extra-font,0px)), 2rem);}
+  table.data{font-size:calc(.74rem + var(--row-extra-font,0px));}
   .formgrid{grid-template-columns:1fr;}
 }
 </style>
 </head>
 <body>
 <header class="app-header">
-  <h1>🏐 EPS Joliot Curie — Carnet de bord <span id="buildTag" onclick="toggleFitDebugPanel()" title="Toucher pour afficher les infos de diagnostic d'affichage" style="cursor:pointer;font-size:.72rem;opacity:.95;font-weight:700;vertical-align:middle;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);border-radius:6px;padding:2px 7px;font-family:ui-monospace,Consolas,monospace;letter-spacing:.3px;"></span></h1>
+  <h1>🏐 EPS Joliot Curie — Carnet de bord <span id="buildTag" style="font-size:.72rem;opacity:.95;font-weight:700;vertical-align:middle;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);border-radius:6px;padding:2px 7px;font-family:ui-monospace,Consolas,monospace;letter-spacing:.3px;"></span></h1>
   <div id="fitDebugPanel" style="display:none;position:fixed;left:6px;right:6px;bottom:6px;max-height:45vh;overflow:auto;background:#0f172a;color:#e2e8f0;font-size:.62rem;font-family:ui-monospace,Consolas,monospace;border-radius:10px;padding:8px;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,.4);"></div>
   <div id="notePopupOverlay" style="display:none;position:fixed;inset:0;z-index:499;" onclick="closeNotePopup()"></div>
   <div id="notePopup" class="note-popup" style="display:none;">
@@ -422,7 +414,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-04-11';
+const BUILD_TAG = '2026-12-04-12';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const DAY_ABBR = ['Di','Lu','Ma','Me','Je','Ve','Sa'];
@@ -3580,32 +3572,21 @@ function autoShrinkRows(el, boxHeight){
   const rows = table.rows.length;
   if(!rows) return;
   const cacheKey = table.tBodies[0] ? table.tBodies[0].rows.length : rows;
-  const applyPad = (p)=>{
-    const font = Math.min(22, p*0.45);
-    table.style.setProperty('--row-extra-pad', p.toFixed(1)+'px');
+  let pad = parseFloat(table.style.getPropertyValue('--row-extra-pad')) || 0;
+  let diff = boxHeight - table.scrollHeight;
+  if(Math.abs(diff) <= 4) return;
+  // Iterate with real measurements: font-size growth also adds line-height
+  // on top of the padding we add, so a single formula-based step tends to
+  // overshoot. Re-measuring after each trial corrects for that empirically
+  // instead of guessing the line-height contribution.
+  for(let i=0; i<4 && Math.abs(diff) > 4; i++){
+    pad = Math.max(0, Math.min(60, pad + diff/(rows*2)));
+    const font = Math.min(22, pad*0.45);
+    table.style.setProperty('--row-extra-pad', pad.toFixed(1)+'px');
     table.style.setProperty('--row-extra-font', font.toFixed(1)+'px');
-    return font;
-  };
-  // Remarque : on recalcule toujours pour CE tableau précis (et pas
-  // seulement pour son nombre de lignes) — deux activités peuvent avoir le
-  // même nombre d'élèves mais un en-tête différent (plus ou moins de
-  // lignes selon le nombre de séances/colonnes), qui a besoin d'une place
-  // différente ; se fier uniquement au nombre de lignes donnait un
-  // affichage incohérent d'une activité à l'autre pour la même classe. La
-  // stabilité (ne pas recalculer pendant qu'un bandeau au-dessus change
-  // momentanément de hauteur, ex. pendant une synchro) est assurée en amont
-  // par un anti-rebond sur le déclenchement du calcul, pas ici.
-  // Recherche par dichotomie plutôt que par pas proportionnel : la hauteur
-  // des lignes est strictement croissante avec pad, donc la dichotomie
-  // converge toujours vers la même valeur stable pour une hauteur donnée.
-  let lo = -16, hi = 60;
-  for(let i=0; i<10; i++){
-    const mid = (lo+hi)/2;
-    applyPad(mid);
-    if(table.scrollHeight <= boxHeight) lo = mid; else hi = mid;
+    diff = boxHeight - table.scrollHeight;
   }
-  applyPad(lo);
-  rowStretchCache[cacheKey] = {pad: lo.toFixed(1), font: Math.min(22, lo*0.45).toFixed(1)};
+  rowStretchCache[cacheKey] = {pad: pad.toFixed(1), font: Math.min(22, pad*0.45).toFixed(1)};
 }
 let fitLog = [];
 function logFit(source, vh, top, gapBelow, h, prevPx, scrollHeightBefore, scrollHeightAfter){
@@ -3625,15 +3606,7 @@ function fitTableScrolls(source){
     const prevPx = parseFloat(el.style.height) || 0;
     const table = el.querySelector('table.data');
     const scrollHeightBefore = table ? table.scrollHeight : 0;
-    // On ne remet plus la hauteur à 'auto' avant de mesurer : ça laissait le
-    // tableau déborder un instant (le temps de mesurer), ce qui pouvait
-    // pousser le navigateur (Android) à masquer/réafficher sa barre
-    // d'adresse selon que la page débordait ou non — et donc à changer la
-    // hauteur d'écran disponible juste après notre propre mesure, en boucle
-    // infinie (c'était la cause du clignotement). Inutile de toute façon :
-    // dans un flux normal, la position du haut du tableau et l'espace
-    // réservé en dessous ne dépendent pas de la hauteur actuelle du tableau
-    // lui-même.
+    el.style.height = 'auto';
     const top = el.getBoundingClientRect().top;
     const gapBelow = app.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom;
     const h = Math.max(140, Math.floor(vh - top - gapBelow - 1));
@@ -3658,25 +3631,20 @@ function toggleFitDebugPanel(){
   panel.style.display = panel.style.display==='none' ? 'block' : 'none';
   if(panel.style.display==='block') renderFitDebugPanel();
 }
-let fitDebounceTimer = null;
+let fitScheduled = false;
 function scheduleFit(){
-  // Anti-rebond : pendant une synchro, plusieurs réaffichages peuvent se
-  // suivre en une fraction de seconde (bandeau de statut qui change,
-  // données qui arrivent) ; on attend que ça se calme avant de mesurer,
-  // au lieu de recalculer sur un état transitoire à chaque fois (c'était
-  // la cause de l'instabilité : tantôt trop grand, tantôt trop petit).
-  clearTimeout(fitDebounceTimer);
-  fitDebounceTimer = setTimeout(()=>{
-    requestAnimationFrame(()=>{ fitTableScrolls('observer'); });
-  }, 150);
+  if(fitScheduled) return;
+  fitScheduled = true;
+  requestAnimationFrame(()=>{ fitScheduled = false; fitTableScrolls('observer'); });
 }
 const appMutationObserver = new MutationObserver(scheduleFit);
 appMutationObserver.observe(document.getElementById('app'), {childList:true, subtree:true});
-function scheduleFitAfterResize(){ rowStretchCache = {}; scheduleFit(); }
-window.addEventListener('resize', scheduleFitAfterResize);
-window.addEventListener('orientationchange', scheduleFitAfterResize);
+window.addEventListener('resize', scheduleFit);
+window.addEventListener('orientationchange', scheduleFit);
+window.addEventListener('scroll', scheduleFit, {passive:true});
 if(window.visualViewport){
-  window.visualViewport.addEventListener('resize', scheduleFitAfterResize);
+  window.visualViewport.addEventListener('resize', scheduleFit);
+  window.visualViewport.addEventListener('scroll', scheduleFit);
 }
 renderApp();
 scheduleFit();
