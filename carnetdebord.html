@@ -415,7 +415,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-04-04';
+const BUILD_TAG = '2026-12-04-05';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const DAY_ABBR = ['Di','Lu','Ma','Me','Je','Ve','Sa'];
@@ -3616,7 +3616,15 @@ function fitTableScrolls(source){
     const prevPx = parseFloat(el.style.height) || 0;
     const table = el.querySelector('table.data');
     const scrollHeightBefore = table ? table.scrollHeight : 0;
-    el.style.height = 'auto';
+    // On ne remet plus la hauteur à 'auto' avant de mesurer : ça laissait le
+    // tableau déborder un instant (le temps de mesurer), ce qui pouvait
+    // pousser le navigateur (Android) à masquer/réafficher sa barre
+    // d'adresse selon que la page débordait ou non — et donc à changer la
+    // hauteur d'écran disponible juste après notre propre mesure, en boucle
+    // infinie (c'était la cause du clignotement). Inutile de toute façon :
+    // dans un flux normal, la position du haut du tableau et l'espace
+    // réservé en dessous ne dépendent pas de la hauteur actuelle du tableau
+    // lui-même.
     const top = el.getBoundingClientRect().top;
     const gapBelow = app.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom;
     const h = Math.max(140, Math.floor(vh - top - gapBelow - 1));
