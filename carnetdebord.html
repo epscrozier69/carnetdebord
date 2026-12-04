@@ -415,7 +415,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-04-08';
+const BUILD_TAG = '2026-12-04-09';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const DAY_ABBR = ['Di','Lu','Ma','Me','Je','Ve','Sa'];
@@ -3579,24 +3579,27 @@ function autoShrinkRows(el, boxHeight){
     table.style.setProperty('--row-extra-font', font.toFixed(1)+'px');
     return font;
   };
-  let pad = parseFloat(table.style.getPropertyValue('--row-extra-pad')) || 0;
-  let diff = boxHeight - table.scrollHeight;
-  if(Math.abs(diff) <= 4) return;
+  // Une fois calculée pour un nombre de lignes donné, la taille ne bouge
+  // plus tant que l'écran ne change pas vraiment de taille (rotation,
+  // redimensionnement) : sinon, la moindre variation passagère de la
+  // hauteur disponible (ex. le bandeau "Synchro en cours..." qui change
+  // légèrement de hauteur pendant une synchro) refaisait tout le calcul
+  // et donnait un résultat différent à chaque fois — tantôt trop grand,
+  // tantôt trop petit. Le cache est vidé uniquement sur un vrai
+  // redimensionnement (voir plus bas), jamais sur un simple ré-affichage.
+  const cached = rowStretchCache[cacheKey];
+  if(cached){ applyPad(parseFloat(cached.pad)); return; }
   // Recherche par dichotomie plutôt que par pas proportionnel : la hauteur
   // des lignes est strictement croissante avec pad, donc la dichotomie
-  // converge toujours vers la même valeur stable, sans jamais osciller
-  // entre deux états (c'était le bug : des passages répétés — observer,
-  // sondage périodique — tombaient sur des résultats différents à chaque
-  // fois et faisaient clignoter le tableau entre deux tailles).
+  // converge toujours vers la même valeur stable pour une hauteur donnée.
   let lo = -16, hi = 60;
   for(let i=0; i<10; i++){
     const mid = (lo+hi)/2;
     applyPad(mid);
     if(table.scrollHeight <= boxHeight) lo = mid; else hi = mid;
   }
-  pad = lo;
-  applyPad(pad);
-  rowStretchCache[cacheKey] = {pad: pad.toFixed(1), font: Math.min(22, pad*0.45).toFixed(1)};
+  applyPad(lo);
+  rowStretchCache[cacheKey] = {pad: lo.toFixed(1), font: Math.min(22, lo*0.45).toFixed(1)};
 }
 let fitLog = [];
 function logFit(source, vh, top, gapBelow, h, prevPx, scrollHeightBefore, scrollHeightAfter){
@@ -3657,10 +3660,11 @@ function scheduleFit(){
 }
 const appMutationObserver = new MutationObserver(scheduleFit);
 appMutationObserver.observe(document.getElementById('app'), {childList:true, subtree:true});
-window.addEventListener('resize', scheduleFit);
-window.addEventListener('orientationchange', scheduleFit);
+function scheduleFitAfterResize(){ rowStretchCache = {}; scheduleFit(); }
+window.addEventListener('resize', scheduleFitAfterResize);
+window.addEventListener('orientationchange', scheduleFitAfterResize);
 if(window.visualViewport){
-  window.visualViewport.addEventListener('resize', scheduleFit);
+  window.visualViewport.addEventListener('resize', scheduleFitAfterResize);
 }
 renderApp();
 scheduleFit();
