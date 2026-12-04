@@ -1,4 +1,4 @@
-const CACHE_NAME = 'carnetdebord-cache-v6';
+const CACHE_NAME = 'carnetdebord-cache-v7';
 const PRECACHE_URLS = [
   './carnetdebord.html',
   './manifest.json',
@@ -26,6 +26,31 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   if (req.url.includes('script.google.com')) return;
+
+  const isAppShell = req.mode === 'navigate' || req.destination === 'document';
+
+  if (isAppShell) {
+    // Page principale : on l'ouvre instantanément depuis le cache (même
+    // sans réseau du tout), et on la rafraîchit en arrière-plan si possible.
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        if (cached) {
+          event.waitUntil(
+            fetch(req, { cache: 'no-store' }).then((res) => {
+              if (res && res.ok) return caches.open(CACHE_NAME).then((cache) => cache.put(req, res.clone()));
+            }).catch(() => {})
+          );
+          return cached;
+        }
+        return fetch(req, { cache: 'no-store' }).then((res) => {
+          if (res && res.ok) caches.open(CACHE_NAME).then((cache) => cache.put(req, res.clone()));
+          return res;
+        });
+      })
+    );
+    return;
+  }
+
   event.respondWith(
     fetch(req, { cache: 'no-store' }).then((res) => {
       if (res && res.ok) {
