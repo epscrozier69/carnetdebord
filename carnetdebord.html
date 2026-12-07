@@ -429,7 +429,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-07-06';
+const BUILD_TAG = '2026-12-07-07';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -3723,10 +3723,11 @@ function autoShrinkRows(el, boxHeight){
   // Le plancher négatif permet de resserrer les lignes en dessous de leur
   // taille de base (police + icônes) quand beaucoup d'élèves doivent tenir
   // sur l'écran ; les tailles minimales absolues sont garanties côté CSS
-  // (clamp). Pas de plafond au-dessus de la taille de base : une classe
-  // avec peu d'élèves garde une taille normale au lieu de s'agrandir
-  // jusqu'à devenir énorme et désagréable à l'œil.
-  let lo = -16, hi = 0;
+  // (clamp). Le plafond est une taille "normale" légèrement plus
+  // confortable que la taille de base, utilisée dès qu'une classe tient
+  // à l'aise (donc fixe en pratique pour la plupart des classes) ; les
+  // classes trop chargées pour y tenir redescendent en dessous.
+  let lo = -16, hi = 8;
   for(let i=0; i<10; i++){
     const mid = (lo+hi)/2;
     applyPad(mid);
