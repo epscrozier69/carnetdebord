@@ -429,7 +429,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-07-19';
+const BUILD_TAG = '2026-12-07-20';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -3804,11 +3804,17 @@ function autoShrinkRows(el, boxHeight){
     if(cached){
       applyPad(parseFloat(cached.pad));
     } else {
-      bisectRowPad(table, boxHeight, applyPad);
+      bisectRowPad(table, boxHeight - 12, applyPad);
     }
     return;
   }
-  const lo = bisectRowPad(table, boxHeight, applyPad);
+  // On laisse volontairement une marge de 12px : Élèves n'a jamais besoin
+  // de défiler horizontalement (peu de colonnes), mais Appel (beaucoup de
+  // colonnes de dates) si — et sa barre de défilement horizontale prend de
+  // la hauteur en bas du cadre. Sans cette marge, une taille calculée tout
+  // juste pour Élèves faisait déborder la dernière ligne d'Appel une fois
+  // sa propre barre de défilement apparue.
+  const lo = bisectRowPad(table, boxHeight - 12, applyPad);
   if(cacheKey!=null) rowStretchCache[cacheKey] = {pad: lo.toFixed(1), font: (lo*0.45).toFixed(1)};
 }
 let fitLog = [];
