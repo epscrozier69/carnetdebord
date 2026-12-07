@@ -278,6 +278,15 @@ table.data tbody tr:hover td.num,table.data tbody tr:hover td.name{background:#b
 body.starter-dragging{cursor:grabbing;}
 body.starter-dragging .starter-drop-target{outline:2px dashed rgba(37,99,235,.5);outline-offset:-2px;}
 .starter-drop-target.drag-over{background:#bfdbfe !important;outline:2px solid #2563eb !important;}
+.equipe-card{background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.06);flex:1 1 200px;min-width:180px;max-width:260px;overflow:hidden;}
+.equipe-card-head{color:#fff;font-weight:800;font-size:.82rem;padding:7px 34px 7px 10px;display:flex;align-items:center;gap:6px;position:relative;}
+.equipe-card-head .col-count{margin-left:auto;}
+.equipe-drop-target{min-height:60px;padding:8px;display:flex;flex-direction:column;gap:6px;}
+body.equipe-dragging{cursor:grabbing;}
+body.equipe-dragging .equipe-drop-target{outline:2px dashed rgba(67,56,202,.4);outline-offset:-2px;}
+.equipe-drop-target.drag-over{background:#e0e7ff !important;outline:2px solid var(--primary) !important;}
+.equipe-chip{background:var(--primary-light);color:var(--primary);border-radius:7px;padding:6px 9px;font-weight:700;font-size:.8rem;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 1px 2px rgba(0,0,0,.08);}
+.equipe-chip:active{cursor:grabbing;}
 .chip-toggle{border:2px solid var(--chip,#94a3b8);background:#fff;color:var(--chip,#475569);font-weight:800;font-size:.75rem;padding:5px 12px;border-radius:999px;cursor:pointer;transition:.12s;}
 .chip-toggle.on{background:var(--chip,#475569);color:#fff;}
 .chip-toggle:hover{transform:translateY(-1px);}
@@ -414,9 +423,10 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-04-12';
+const BUILD_TAG = '2026-12-07-01';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
+const EQUIPES_TAB_NAME = 'Équipes';
 const DAY_ABBR = ['Di','Lu','Ma','Me','Je','Ve','Sa'];
 const CONSEIL_MENTIONS = [
   {code:'F', label:'Félicitations', color:'#16a34a'},
@@ -715,6 +725,13 @@ function migrateState(){
     if(tab.kind==='classe' && !tab.activityOrder.includes(CONSEIL_TAB_NAME)){
       tab.activityOrder.unshift(CONSEIL_TAB_NAME);
       tab.activities[CONSEIL_TAB_NAME] = {appels:[], evaluations:null, baremes:[], isConseil:true, conseil:{periods:[]}};
+    }
+    if(isFutsalTab(tab) && !tab.activityOrder.includes(EQUIPES_TAB_NAME)){
+      tab.activityOrder.push(EQUIPES_TAB_NAME);
+      tab.activities[EQUIPES_TAB_NAME] = {appels:[], evaluations:null, baremes:[], isEquipes:true, equipes:{teams:[]}};
+    }
+    if(tab.activities[EQUIPES_TAB_NAME] && !tab.activities[EQUIPES_TAB_NAME].equipes){
+      tab.activities[EQUIPES_TAB_NAME].equipes = {teams:[]};
     }
   });
 }
@@ -1263,6 +1280,10 @@ function isTaekwondoTab(tab){
   const n = normalize(tab.name);
   return n.includes('taekwondo') || n.includes('tkw');
 }
+function isFutsalTab(tab){
+  if(tab.kind==='classe') return false;
+  return normalize(tab.name).includes('futsal');
+}
 function studentIsNiveau3(s){
   return /^3/.test(normalize(s.classe||''));
 }
@@ -1738,6 +1759,7 @@ function exportClassExcel(tabId){
 
   (tab.activityOrder||[]).forEach(actName=>{
     const act = tab.activities[actName];
+    if(act.isEquipes) return;
     const appelRows = [['Élève', ...act.appels.map(ap=>fmtDateFR(ap.date))]];
     students.forEach(s=>{
       appelRows.push([s.nomPrenom, ...act.appels.map(ap=>appelCellText(ap, s.id))]);
@@ -1790,6 +1812,7 @@ function exportClassPDF(tabId){
 
   (tab.activityOrder||[]).forEach(actName=>{
     const act = tab.activities[actName];
+    if(act.isEquipes) return;
     html += `<h2>${escapeHtml(actName)} — Appel</h2><table><thead><tr><th class="name">Élève</th>${act.appels.map(ap=>`<th>${fmtDateFR(ap.date)}</th>`).join('')}</tr></thead><tbody>`;
     students.forEach(s=>{
       html += `<tr><td class="name">${escapeHtml(s.nomPrenom)}</td>${act.appels.map(ap=>`<td>${escapeHtml(appelCellText(ap, s.id))}</td>`).join('')}</tr>`;
@@ -1976,6 +1999,8 @@ function renderApp(){
       target.innerHTML = renderActivityTheorie(tab, act, nav.activity);
     } else if(act.isConseil){
       target.innerHTML = renderConseil(tab, act, nav.activity);
+    } else if(act.isEquipes){
+      target.innerHTML = renderEquipes(tab, act, nav.activity);
     } else if(act.evaluations===null){
       target.innerHTML = renderAppel(tab, act, nav.activity);
     } else {
@@ -2423,6 +2448,104 @@ function renderAppel(tab, act, activityLabel){
 }
 function escapeAct(s){ return String(s).replace(/"/g,'&quot;').replace(/'/g,"\\'"); }
 function findActivity(tabId, activityLabel){ return state.tabs[tabId].activities[activityLabel]; }
+
+/* ============================= ÉQUIPES (Futsal) ============================= */
+function renderEquipes(tab, act, activityLabel){
+  const students = sortedStudents(tab.students);
+  if(!act.equipes) act.equipes = {teams:[]};
+  const teams = act.equipes.teams;
+  const assignedIds = new Set();
+  teams.forEach(t=> (t.memberIds||[]).forEach(id=>assignedIds.add(id)));
+  const unassigned = students.filter(s=>!assignedIds.has(s.id));
+  const chip = (s)=> `<div class="equipe-chip" data-student-id="${s.id}" onpointerdown="equipeDragStart(event,'${tab.id}','${escapeAct(activityLabel)}','${s.id}')">${escapeHtml(s.nomPrenom)}</div>`;
+  let html = `<div class="card">
+    <div class="toolbar">
+      <h2 style="margin:0;flex:1;">⚽ Équipes — ${escapeHtml(tab.name)}</h2>
+      <button class="btn small" onclick="addEquipe('${tab.id}','${escapeAct(activityLabel)}')">+ Équipe</button>
+    </div>
+    <p class="legend">Glissez un joueur (appui maintenu puis déplacement) depuis « Non assignés » vers une équipe, d'une équipe à l'autre, ou retour vers « Non assignés ».</p>
+    <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;">
+      <div class="equipe-card">
+        <div class="equipe-card-head" style="background:#64748b;">Non assignés <span class="col-count">${unassigned.length}</span></div>
+        <div class="equipe-drop-target" data-team-id="">${unassigned.map(chip).join('') || '<div class="empty" style="padding:8px;">Tous assignés</div>'}</div>
+      </div>
+      ${teams.map((t,i)=>{
+        const members = students.filter(s=>(t.memberIds||[]).includes(s.id));
+        const color = CUSTOM_EVAL_COLORS[i % CUSTOM_EVAL_COLORS.length];
+        return `<div class="equipe-card">
+          <div class="equipe-card-head" style="background:${color};">
+            <span style="cursor:pointer;" onclick="renameEquipe('${tab.id}','${escapeAct(activityLabel)}','${t.id}')" title="Renommer cette équipe">${escapeHtml(t.name)} ✎</span>
+            <span class="col-count">${members.length}</span>
+            <button class="th-del" title="Supprimer cette équipe" onclick="deleteEquipe('${tab.id}','${escapeAct(activityLabel)}','${t.id}')">✕</button>
+          </div>
+          <div class="equipe-drop-target" data-team-id="${t.id}">${members.map(chip).join('') || '<div class="empty" style="padding:8px;">Glissez des joueurs ici</div>'}</div>
+        </div>`;
+      }).join('')}
+    </div>
+    ${!teams.length ? '<p class="legend" style="margin-top:12px;">Aucune équipe. Cliquez sur « + Équipe » pour en créer une.</p>' : ''}
+  </div>`;
+  return html;
+}
+function addEquipe(tabId, activityLabel){
+  const act = findActivity(tabId, activityLabel);
+  if(!act.equipes) act.equipes = {teams:[]};
+  const name = prompt('Nom de la nouvelle équipe :', 'Équipe '+(act.equipes.teams.length+1));
+  if(name==null) return;
+  act.equipes.teams.push({id:uid(), name: name.trim()||('Équipe '+(act.equipes.teams.length+1)), memberIds:[]});
+  saveState(); renderApp();
+}
+function renameEquipe(tabId, activityLabel, teamId){
+  const act = findActivity(tabId, activityLabel);
+  const t = act.equipes.teams.find(x=>x.id===teamId);
+  if(!t) return;
+  const name = prompt("Nom de l'équipe :", t.name);
+  if(name==null) return;
+  t.name = name.trim()||t.name;
+  saveState(); renderApp();
+}
+function deleteEquipe(tabId, activityLabel, teamId){
+  const act = findActivity(tabId, activityLabel);
+  if(!confirm('Supprimer cette équipe ? Les joueurs repasseront en "Non assignés".')) return;
+  act.equipes.teams = act.equipes.teams.filter(t=>t.id!==teamId);
+  saveState(); renderApp();
+}
+function moveStudentToEquipe(tabId, activityLabel, studentId, teamId){
+  const act = findActivity(tabId, activityLabel);
+  (act.equipes.teams||[]).forEach(t=>{ t.memberIds = (t.memberIds||[]).filter(id=>id!==studentId); });
+  if(teamId){
+    const t = act.equipes.teams.find(x=>x.id===teamId);
+    if(t){ if(!t.memberIds) t.memberIds=[]; t.memberIds.push(studentId); }
+  }
+  saveState(); renderApp();
+}
+let equipeDrag = null;
+function equipeDragStart(e, tabId, activityLabel, studentId){
+  equipeDrag = {tabId, activityLabel, studentId};
+  document.body.classList.add('equipe-dragging');
+  document.addEventListener('pointermove', equipeDragMove);
+  document.addEventListener('pointerup', equipeDragEnd, {once:true});
+  e.preventDefault();
+}
+function equipeDragMove(e){
+  if(!equipeDrag) return;
+  document.querySelectorAll('.equipe-drop-target.drag-over').forEach(el=>el.classList.remove('drag-over'));
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  const cell = el && el.closest('.equipe-drop-target');
+  if(cell) cell.classList.add('drag-over');
+}
+function equipeDragEnd(e){
+  document.removeEventListener('pointermove', equipeDragMove);
+  document.body.classList.remove('equipe-dragging');
+  document.querySelectorAll('.equipe-drop-target.drag-over').forEach(el=>el.classList.remove('drag-over'));
+  if(equipeDrag){
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const cell = el && el.closest('.equipe-drop-target');
+    if(cell){
+      moveStudentToEquipe(equipeDrag.tabId, equipeDrag.activityLabel, equipeDrag.studentId, cell.dataset.teamId || null);
+    }
+  }
+  equipeDrag = null;
+}
 
 /* ============================= CONSEIL DE CLASSE ============================= */
 function renderConseil(tab, act, activityLabel){

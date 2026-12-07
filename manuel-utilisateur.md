@@ -117,6 +117,15 @@ Pour le groupe Taekwondo et les groupes Natation (Nat Lundi/Nat Vendredi), la na
 - À la création d'une compétence (**« + Compétence »**), un choix de notation est demandé : **OK = Lettres (TB/S/F/I)** (clic sur la case pour faire défiler les niveaux) ou **Annuler = Note chiffrée** (clic sur la case pour saisir librement une note, ex. « 14 » ou « 14/20 »). Le titre d'une compétence est modifiable à tout moment, soit via le crayon ✎ sur l'en-tête de colonne, soit en cliquant sur son titre dans le bandeau d'info affiché sous le tableau.
 - L'ordre des colonnes de compétences se modifie par glisser-déposer : maintenez l'icône ⠿ en haut de la colonne et faites-la glisser vers sa nouvelle position.
 
+### Onglet « Équipes » (groupe Futsal)
+
+Le groupe Futsal possède un sous-onglet supplémentaire **⚽ Équipes**, à côté de Appel, pour répartir les joueurs en équipes :
+
+- **« + Équipe »** crée une nouvelle équipe (nom libre, modifiable ensuite en cliquant sur son titre — crayon ✎).
+- Chaque joueur apparaît sous forme d'étiquette, d'abord dans la colonne **« Non assignés »**. Pour l'affecter à une équipe, **appui maintenu sur son étiquette puis glisser** vers la colonne de l'équipe voulue (fonctionne aussi pour déplacer un joueur d'une équipe à l'autre, ou le remettre en « Non assignés »).
+- La croix **« ✕ »** sur l'en-tête d'une équipe la supprime ; ses joueurs repassent automatiquement en « Non assignés ».
+- Cette répartition est propre au groupe Futsal et ne concerne pas les autres classes/groupes.
+
 ## 8. Comportement tablette : le tableau ne « saute » plus
 
 Sur tablette, un tableau de séances peut être plus large et plus long que l'écran (défilement horizontal et vertical). L'application retient la position de défilement du tableau affiché : après un clic sur une case (changement de statut, de note, etc.), le tableau ne revient plus automatiquement en haut à gauche — la vue reste exactement où vous étiez.
