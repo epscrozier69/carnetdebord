@@ -288,12 +288,11 @@ body.starter-dragging .starter-drop-target{outline:2px dashed rgba(37,99,235,.5)
 .equipe-card{background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.06);flex:1 1 200px;min-width:180px;max-width:260px;overflow:hidden;}
 .equipe-card-head{color:#fff;font-weight:800;font-size:.82rem;padding:7px 34px 7px 10px;display:flex;align-items:center;gap:6px;position:relative;}
 .equipe-card-head .col-count{margin-left:auto;}
-.equipe-drop-target{min-height:60px;padding:8px;display:flex;flex-direction:column;gap:6px;}
-body.equipe-dragging{cursor:grabbing;}
-body.equipe-dragging .equipe-drop-target{outline:2px dashed rgba(67,56,202,.4);outline-offset:-2px;}
-.equipe-drop-target.drag-over{background:#e0e7ff !important;outline:2px solid var(--primary) !important;}
-.equipe-chip{background:var(--primary-light);color:var(--primary);border-radius:7px;padding:6px 9px;font-weight:700;font-size:.8rem;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 1px 2px rgba(0,0,0,.08);}
-.equipe-chip:active{cursor:grabbing;}
+.equipe-drop-target{min-height:60px;padding:8px;display:flex;flex-direction:column;gap:6px;cursor:pointer;}
+.equipe-chip{background:var(--primary-light);color:var(--primary);border-radius:7px;padding:6px 9px;font-weight:700;font-size:.8rem;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:6px;box-shadow:0 1px 2px rgba(0,0,0,.08);}
+.equipe-chip.selected{outline:2px solid var(--primary);background:#fff;box-shadow:0 0 0 3px rgba(67,56,202,.2);}
+.equipe-poste{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#fff;border:1.5px solid var(--primary);color:var(--primary);font-weight:800;font-size:.68rem;flex-shrink:0;cursor:pointer;}
+.equipe-poste.set{background:var(--primary);color:#fff;}
 .chip-toggle{border:2px solid var(--chip,#94a3b8);background:#fff;color:var(--chip,#475569);font-weight:800;font-size:.75rem;padding:5px 12px;border-radius:999px;cursor:pointer;transition:.12s;}
 .chip-toggle.on{background:var(--chip,#475569);color:#fff;}
 .chip-toggle:hover{transform:translateY(-1px);}
@@ -430,7 +429,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-07-02';
+const BUILD_TAG = '2026-12-07-03';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -2465,17 +2464,21 @@ function renderEquipes(tab, act, activityLabel){
   const assignedIds = new Set();
   teams.forEach(t=> (t.memberIds||[]).forEach(id=>assignedIds.add(id)));
   const unassigned = students.filter(s=>!assignedIds.has(s.id));
-  const chip = (s)=> `<div class="equipe-chip${s.id===equipeSelectedStudentId?' selected':''}" onclick="event.stopPropagation();equipeSelectStudent('${s.id}')">${escapeHtml(s.nomPrenom)}</div>`;
+  const chip = (s, team)=>{
+    const poste = team && team.positions ? team.positions[s.id] : null;
+    const posteBadge = team ? `<span class="equipe-poste${poste?' set':''}" title="${poste?EQUIPE_POSTE_LABEL[poste]:'Cliquer pour choisir le poste (G/D/M/A)'}" onclick="event.stopPropagation();cycleEquipePoste('${tab.id}','${escapeAct(activityLabel)}','${team.id}','${s.id}')">${poste||'–'}</span>` : '';
+    return `<div class="equipe-chip${s.id===equipeSelectedStudentId?' selected':''}" onclick="event.stopPropagation();equipeSelectStudent('${s.id}')"><span>${escapeHtml(s.nomPrenom)}</span>${posteBadge}</div>`;
+  };
   let html = `<div class="card">
     <div class="toolbar">
       <h2 style="margin:0;flex:1;">⚽ Équipes — ${escapeHtml(tab.name)}</h2>
       <button class="btn small" onclick="addEquipe('${tab.id}','${escapeAct(activityLabel)}')">+ Équipe</button>
     </div>
-    <p class="legend">Cliquez sur un joueur pour le sélectionner (il se surligne), puis cliquez sur l'équipe où l'affecter — ou sur « Non assignés » pour l'en retirer.</p>
+    <p class="legend">Cliquez sur un joueur pour le sélectionner (il se surligne), puis cliquez sur l'équipe où l'affecter — ou sur « Non assignés » pour l'en retirer. Une fois dans une équipe, cliquez sur le rond « – » à droite de son nom pour choisir son poste (G/D/M/A).</p>
     <div style="display:flex;gap:14px;align-items:flex-start;">
       <div class="equipe-card" style="flex:0 0 220px;">
         <div class="equipe-card-head" style="background:#64748b;">Non assignés <span class="col-count">${unassigned.length}</span></div>
-        <div class="equipe-drop-target" onclick="equipeAssignSelected('${tab.id}','${escapeAct(activityLabel)}','')">${unassigned.map(chip).join('') || '<div class="empty" style="padding:8px;">Tous assignés</div>'}</div>
+        <div class="equipe-drop-target" onclick="equipeAssignSelected('${tab.id}','${escapeAct(activityLabel)}','')">${unassigned.map(s=>chip(s,null)).join('') || '<div class="empty" style="padding:8px;">Tous assignés</div>'}</div>
       </div>
       <div style="flex:1;display:grid;grid-template-columns:repeat(2, minmax(200px, 280px));gap:14px;">
       ${teams.map((t,i)=>{
@@ -2487,7 +2490,7 @@ function renderEquipes(tab, act, activityLabel){
             <span class="col-count">${members.length}</span>
             <button class="th-del" title="Supprimer cette équipe" onclick="event.stopPropagation();deleteEquipe('${tab.id}','${escapeAct(activityLabel)}','${t.id}')">✕</button>
           </div>
-          <div class="equipe-drop-target" onclick="equipeAssignSelected('${tab.id}','${escapeAct(activityLabel)}','${t.id}')">${members.map(chip).join('') || '<div class="empty" style="padding:8px;">Cliquez ici une fois un joueur sélectionné</div>'}</div>
+          <div class="equipe-drop-target" onclick="equipeAssignSelected('${tab.id}','${escapeAct(activityLabel)}','${t.id}')">${members.map(s=>chip(s,t)).join('') || '<div class="empty" style="padding:8px;">Cliquez ici une fois un joueur sélectionné</div>'}</div>
         </div>`;
       }).join('')}
       </div>
@@ -2521,40 +2524,37 @@ function deleteEquipe(tabId, activityLabel, teamId){
 }
 function moveStudentToEquipe(tabId, activityLabel, studentId, teamId){
   const act = findActivity(tabId, activityLabel);
-  (act.equipes.teams||[]).forEach(t=>{ t.memberIds = (t.memberIds||[]).filter(id=>id!==studentId); });
+  (act.equipes.teams||[]).forEach(t=>{
+    t.memberIds = (t.memberIds||[]).filter(id=>id!==studentId);
+    if(t.positions) delete t.positions[studentId];
+  });
   if(teamId){
     const t = act.equipes.teams.find(x=>x.id===teamId);
     if(t){ if(!t.memberIds) t.memberIds=[]; t.memberIds.push(studentId); }
   }
   saveState(); renderApp();
 }
-let equipeDrag = null;
-function equipeDragStart(e, tabId, activityLabel, studentId){
-  equipeDrag = {tabId, activityLabel, studentId};
-  document.body.classList.add('equipe-dragging');
-  document.addEventListener('pointermove', equipeDragMove);
-  document.addEventListener('pointerup', equipeDragEnd, {once:true});
-  e.preventDefault();
+function equipeSelectStudent(studentId){
+  equipeSelectedStudentId = (equipeSelectedStudentId===studentId) ? null : studentId;
+  renderApp();
 }
-function equipeDragMove(e){
-  if(!equipeDrag) return;
-  document.querySelectorAll('.equipe-drop-target.drag-over').forEach(el=>el.classList.remove('drag-over'));
-  const el = document.elementFromPoint(e.clientX, e.clientY);
-  const cell = el && el.closest('.equipe-drop-target');
-  if(cell) cell.classList.add('drag-over');
+function equipeAssignSelected(tabId, activityLabel, teamId){
+  if(!equipeSelectedStudentId) return;
+  moveStudentToEquipe(tabId, activityLabel, equipeSelectedStudentId, teamId || null);
+  equipeSelectedStudentId = null;
 }
-function equipeDragEnd(e){
-  document.removeEventListener('pointermove', equipeDragMove);
-  document.body.classList.remove('equipe-dragging');
-  document.querySelectorAll('.equipe-drop-target.drag-over').forEach(el=>el.classList.remove('drag-over'));
-  if(equipeDrag){
-    const el = document.elementFromPoint(e.clientX, e.clientY);
-    const cell = el && el.closest('.equipe-drop-target');
-    if(cell){
-      moveStudentToEquipe(equipeDrag.tabId, equipeDrag.activityLabel, equipeDrag.studentId, cell.dataset.teamId || null);
-    }
-  }
-  equipeDrag = null;
+const EQUIPE_POSTES = ['G','D','M','A'];
+const EQUIPE_POSTE_LABEL = {G:'Gardien', D:'Défenseur', M:'Milieu', A:'Attaquant'};
+function cycleEquipePoste(tabId, activityLabel, teamId, studentId){
+  const act = findActivity(tabId, activityLabel);
+  const t = act.equipes.teams.find(x=>x.id===teamId);
+  if(!t) return;
+  if(!t.positions) t.positions = {};
+  const idx = EQUIPE_POSTES.indexOf(t.positions[studentId]);
+  if(idx===-1) t.positions[studentId] = EQUIPE_POSTES[0];
+  else if(idx+1>=EQUIPE_POSTES.length) delete t.positions[studentId];
+  else t.positions[studentId] = EQUIPE_POSTES[idx+1];
+  saveState(); renderApp();
 }
 
 /* ============================= CONSEIL DE CLASSE ============================= */

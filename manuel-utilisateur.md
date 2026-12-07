@@ -121,8 +121,9 @@ Pour le groupe Taekwondo et les groupes Natation (Nat Lundi/Nat Vendredi), la na
 
 Le groupe Futsal possède un sous-onglet supplémentaire **⚽ Équipes**, à côté de Appel, pour répartir les joueurs en équipes :
 
-- **« + Équipe »** crée une nouvelle équipe (nom libre, modifiable ensuite en cliquant sur son titre — crayon ✎).
-- Chaque joueur apparaît sous forme d'étiquette, d'abord dans la colonne **« Non assignés »**. Pour l'affecter à une équipe, **appui maintenu sur son étiquette puis glisser** vers la colonne de l'équipe voulue (fonctionne aussi pour déplacer un joueur d'une équipe à l'autre, ou le remettre en « Non assignés »).
+- **« + Équipe »** crée une nouvelle équipe (nom libre, modifiable ensuite en cliquant sur son titre — crayon ✎). Les équipes s'affichent par deux par ligne, à droite de la colonne « Non assignés ».
+- Chaque joueur apparaît sous forme d'étiquette, d'abord dans la colonne **« Non assignés »**. Pour l'affecter à une équipe : **cliquez sur le joueur** (son étiquette se surligne) **puis cliquez sur l'équipe voulue** (ou sur « Non assignés » pour l'en retirer).
+- Une fois un joueur dans une équipe, le rond à droite de son nom permet de lui donner un **poste** : cliquez dessus pour faire défiler **G** (Gardien) → **D** (Défenseur) → **M** (Milieu) → **A** (Attaquant) → vide.
 - La croix **« ✕ »** sur l'en-tête d'une équipe la supprime ; ses joueurs repassent automatiquement en « Non assignés ».
 - Cette répartition est propre au groupe Futsal et ne concerne pas les autres classes/groupes.
 
