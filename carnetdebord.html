@@ -429,7 +429,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-07-20';
+const BUILD_TAG = '2026-12-07-21';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -3745,6 +3745,23 @@ function renderRecap(tab, act, activityLabel){
 function viewportHeight(){
   return document.documentElement.clientHeight || window.innerHeight;
 }
+let measuredScrollbarHeight = null;
+function scrollbarReserve(){
+  // Mesure la vraie hauteur de la barre de défilement horizontale de
+  // .table-scroll sur cet appareil précis (elle varie selon le navigateur,
+  // l'OS, le zoom...), plutôt que de deviner un chiffre fixe — une marge
+  // devinée trop juste avait laissé échapper le dernier élève à plusieurs
+  // reprises.
+  if(measuredScrollbarHeight!=null) return measuredScrollbarHeight;
+  const probe = document.createElement('div');
+  probe.className = 'table-scroll';
+  probe.style.cssText = 'visibility:hidden;position:absolute;top:-9999px;left:-9999px;width:100px;height:100px;';
+  probe.innerHTML = '<div style="width:400px;height:1px;"></div>';
+  document.body.appendChild(probe);
+  measuredScrollbarHeight = Math.max(8, probe.offsetHeight - probe.clientHeight) + 4;
+  document.body.removeChild(probe);
+  return measuredScrollbarHeight;
+}
 let rowStretchCache = {};
 function rowFitStyle(){
   // Pré-applique, avant même le calcul JS, la taille déjà connue pour
@@ -3804,7 +3821,7 @@ function autoShrinkRows(el, boxHeight){
     if(cached){
       applyPad(parseFloat(cached.pad));
     } else {
-      bisectRowPad(table, boxHeight - 12, applyPad);
+      bisectRowPad(table, boxHeight - scrollbarReserve(), applyPad);
     }
     return;
   }
@@ -3814,7 +3831,7 @@ function autoShrinkRows(el, boxHeight){
   // la hauteur en bas du cadre. Sans cette marge, une taille calculée tout
   // juste pour Élèves faisait déborder la dernière ligne d'Appel une fois
   // sa propre barre de défilement apparue.
-  const lo = bisectRowPad(table, boxHeight - 12, applyPad);
+  const lo = bisectRowPad(table, boxHeight - scrollbarReserve(), applyPad);
   if(cacheKey!=null) rowStretchCache[cacheKey] = {pad: lo.toFixed(1), font: (lo*0.45).toFixed(1)};
 }
 let fitLog = [];
