@@ -1,4 +1,4 @@
-const CACHE_NAME = 'carnetdebord-cache-v8';
+const CACHE_NAME = 'carnetdebord-cache-v9';
 const SHELL_URL = './carnetdebord.html';
 const PRECACHE_URLS = [
   SHELL_URL,
@@ -56,7 +56,22 @@ self.addEventListener('fetch', (event) => {
         return fetch(req, { cache: 'no-store' }).then((res) => {
           if (res && res.ok) caches.open(CACHE_NAME).then((cache) => cache.put(req, res.clone()));
           return res;
-        }).catch(() => caches.match(SHELL_URL));
+        }).catch(() =>
+          // Repli ultime : si même la page elle-même n'est pas en cache (tout
+          // premier lancement jamais ouvert en ligne, ou cache vidé par
+          // Android), on renvoie toujours une vraie réponse — jamais "rien",
+          // sinon Chrome affiche une erreur générique (ERR_FAILED, "Ce site
+          // est inaccessible") au lieu d'un message compréhensible.
+          caches.match(SHELL_URL).then((shell) => shell || new Response(
+            '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>'
+            + '<body style="font-family:sans-serif;padding:2rem;text-align:center;color:#1e293b;">'
+            + '<h2>Hors connexion</h2>'
+            + '<p>Cette application n\'a pas encore de copie hors-ligne enregistrée sur cet appareil.</p>'
+            + '<p>Ouvrez-la une fois avec une connexion internet pour activer l\'utilisation hors-ligne.</p>'
+            + '</body></html>',
+            { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+          ))
+        );
       })
     );
     return;
@@ -69,6 +84,6 @@ self.addEventListener('fetch', (event) => {
         caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
       }
       return res;
-    }).catch(() => caches.match(req))
+    }).catch(() => caches.match(req).then((cached) => cached || Response.error()))
   );
 });
