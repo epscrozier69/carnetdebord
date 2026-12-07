@@ -429,7 +429,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-07-03';
+const BUILD_TAG = '2026-12-07-04';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -2482,7 +2482,11 @@ function renderEquipes(tab, act, activityLabel){
       </div>
       <div style="flex:1;display:grid;grid-template-columns:repeat(2, minmax(200px, 280px));gap:14px;">
       ${teams.map((t,i)=>{
-        const members = students.filter(s=>(t.memberIds||[]).includes(s.id));
+        const members = students.filter(s=>(t.memberIds||[]).includes(s.id)).slice().sort((a,b)=>{
+          const pa = t.positions ? t.positions[a.id] : null, pb = t.positions ? t.positions[b.id] : null;
+          const ra = pa ? EQUIPE_POSTES.indexOf(pa) : EQUIPE_POSTES.length, rb = pb ? EQUIPE_POSTES.indexOf(pb) : EQUIPE_POSTES.length;
+          return ra-rb;
+        });
         const color = CUSTOM_EVAL_COLORS[i % CUSTOM_EVAL_COLORS.length];
         return `<div class="equipe-card">
           <div class="equipe-card-head" style="background:${color};">
