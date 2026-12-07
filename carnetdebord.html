@@ -431,7 +431,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-07-12';
+const BUILD_TAG = '2026-12-07-13';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -788,6 +788,12 @@ function toggleMainTabs(btnEl){
     bar.classList.toggle('collapsed', !mainTabsExpanded);
     btnEl.textContent = mainTabsExpanded ? '▴ réduire' : '▾ autres classes';
   }
+  // Déplié, la barre de classes peut occuper plusieurs lignes (toutes les
+  // classes affichées) au lieu d'une seule (classe active uniquement) :
+  // la place disponible au-dessus du tableau change vraiment, donc la
+  // taille des lignes mémorisée doit être recalculée, comme pour une
+  // rotation d'écran.
+  rowStretchCache = {};
   scheduleFit();
 }
 const NAV_KEY = 'cdb_nav_v1';
@@ -1882,7 +1888,7 @@ function resetAll(){
 }
 
 /* ============================= NAV HELPERS ============================= */
-function setNav(patch){ Object.assign(nav, patch); if(patch.tabId) mainTabsExpanded = false; renderApp(); }
+function setNav(patch){ Object.assign(nav, patch); if(patch.tabId){ if(mainTabsExpanded) rowStretchCache = {}; mainTabsExpanded = false; } renderApp(); }
 function pickTabColor(e, tabId){
   const tab = state.tabs[tabId];
   if(!tab) return;
