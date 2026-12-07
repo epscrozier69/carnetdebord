@@ -209,7 +209,7 @@ table.data{
   border-spacing:0;
   width:auto;
   table-layout:auto;
-  font-size:clamp(.5rem, calc(.82rem + var(--row-extra-font,0px)), 2rem);
+  font-size:clamp(.62rem, calc(.82rem + var(--row-extra-font,0px)), 2rem);
 }
 table.data th,table.data td{
   padding:clamp(0px, calc(2px + var(--row-extra-pad,0px)), 40px) 7px;
@@ -221,19 +221,10 @@ table.data th,table.data td{
   width:1px;
   touch-action:manipulation;
 }
-table.data tbody td{
-  /* Hauteur forcée (calculée depuis l'onglet Élèves de la classe/du
-     groupe) : certaines cases (Appel, Équipes...) contiennent des pastilles
-     et boutons qui, même réduits, ajoutent un peu plus de hauteur que du
-     texte simple ; sans cette contrainte, leurs lignes restaient un peu
-     plus grandes que celles d'Élèves malgré le même réglage de base. */
-  height:var(--row-fixed-h, auto);
-  overflow:hidden;
-}
 table.data th{
   position:sticky;top:0;
   color:#fff;
-  font-size:clamp(.45rem, calc(.74rem + var(--row-extra-font,0px)), 1.6rem);
+  font-size:clamp(.62rem, calc(.74rem + var(--row-extra-font,0px)), 1.6rem);
   text-transform:uppercase;
   letter-spacing:.3px;
   z-index:3;
@@ -246,7 +237,7 @@ table.data td.num,table.data th.num{
   text-align:center;
   font-weight:700;
   color:var(--ink-soft);
-  font-size:clamp(.45rem, calc(.74rem + var(--row-extra-font,0px)), 1.6rem);
+  font-size:clamp(.62rem, calc(.74rem + var(--row-extra-font,0px)), 1.6rem);
 }
 table.data th.num{background:var(--primary-dark);color:#fff;z-index:5;}
 table.data tr:nth-child(even) td.num{background:#e8ebf5;}
@@ -260,7 +251,7 @@ table.data td.name,table.data th.name{
   width:auto;
   white-space:nowrap;
   line-height:1.15;
-  font-size:clamp(.45rem, calc(.76rem + var(--row-extra-font,0px)), 1.6rem);
+  font-size:clamp(.62rem, calc(.76rem + var(--row-extra-font,0px)), 1.6rem);
   box-shadow:2px 0 4px rgba(0,0,0,.04);
 }
 table.data th.name{background:var(--primary-dark);color:#fff;z-index:5;}
@@ -268,7 +259,7 @@ table.data tr:nth-child(even) td{background:#e8ebf5;}
 table.data tr:nth-child(even) td.name{background:#dde1f2;}
 table.data tbody tr:hover td.num,table.data tbody tr:hover td.name{background:#bae6fd!important;}
 
-.cell-click{cursor:pointer;touch-action:manipulation;border-radius:7px;padding:clamp(0px, calc(2px + var(--row-extra-pad,0px)), 20px) clamp(2px, calc(7px + var(--row-extra-pad,0px)*.5), 20px);display:inline-block;min-width:clamp(14px, calc(26px + var(--row-extra-pad,0px)), 26px);font-weight:800;box-shadow:0 1px 2px rgba(0,0,0,.1);transition:.12s;}
+.cell-click{cursor:pointer;touch-action:manipulation;border-radius:7px;padding:1px clamp(2px, calc(7px + var(--row-extra-pad,0px)*.5), 20px);display:inline-block;min-width:clamp(14px, calc(26px + var(--row-extra-pad,0px)), 26px);font-weight:800;box-shadow:0 1px 2px rgba(0,0,0,.1);transition:.12s;}
 @media (hover:hover){
   .cell-click:hover{outline:2px solid rgba(67,56,202,.3);transform:scale(1.06);}
 }
@@ -278,7 +269,7 @@ table.data tbody tr:hover td.num,table.data tbody tr:hover td.name{background:#b
   border:1px solid var(--border);
   background:#fff;
   color:var(--ink-soft);
-  font-size:clamp(.45rem, calc(.62rem + var(--row-extra-font,0px)), .62rem);
+  font-size:clamp(.62rem, calc(.62rem + var(--row-extra-font,0px)), .62rem);
   padding:clamp(0px, calc(1px + var(--row-extra-pad,0px)*.3), 1px) clamp(1px, calc(4px + var(--row-extra-pad,0px)*.3), 4px);
   border-radius:4px;
   line-height:1.3;
@@ -316,7 +307,7 @@ body.starter-dragging .starter-drop-target{outline:2px dashed rgba(37,99,235,.5)
   border:none;
   background:transparent;
   color:#cbd5e1;
-  font-size:clamp(.45rem, calc(.8rem + var(--row-extra-font,0px)), .8rem);
+  font-size:clamp(.62rem, calc(.8rem + var(--row-extra-font,0px)), .8rem);
   font-weight:800;
   padding:0;
   border-radius:50%;
@@ -344,7 +335,7 @@ body.starter-dragging .starter-drop-target{outline:2px dashed rgba(37,99,235,.5)
 .pill.active{background:linear-gradient(135deg,var(--primary),#6d28d9);color:#fff;border-color:var(--primary);box-shadow:0 2px 8px rgba(67,56,202,.35);}
 .pill input{border:none;background:transparent;font-weight:600;width:100px;}
 
-.badge{display:inline-block;padding:clamp(0px, calc(2px + var(--row-extra-pad,0px)*.3), 2px) clamp(2px, calc(9px + var(--row-extra-pad,0px)*.5), 9px);border-radius:7px;font-size:clamp(.45rem, calc(.72rem + var(--row-extra-font,0px)), .72rem);font-weight:800;box-shadow:0 1px 2px rgba(0,0,0,.08);}
+.badge{display:inline-block;padding:clamp(0px, calc(2px + var(--row-extra-pad,0px)*.3), 2px) clamp(2px, calc(9px + var(--row-extra-pad,0px)*.5), 9px);border-radius:7px;font-size:clamp(.62rem, calc(.72rem + var(--row-extra-font,0px)), .72rem);font-weight:800;box-shadow:0 1px 2px rgba(0,0,0,.08);}
 .th-del{position:absolute;top:3px;right:3px;width:17px;height:17px;line-height:15px;display:flex;align-items:center;justify-content:center;background:#ef4444;border:1px solid rgba(255,255,255,.6);color:#fff;border-radius:50%;font-size:.6rem;font-weight:800;padding:0;cursor:pointer;transition:.15s;}
 .th-del:hover{background:#b91c1c;}
 .col-count{font-size:.66rem;font-weight:800;background:rgba(255,255,255,.25);border-radius:5px;padding:1px 6px;margin-bottom:2px;display:inline-block;}
@@ -395,7 +386,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 @media (max-width:800px){
   header.app-header h1{font-size:.92rem;}
-  table.data{font-size:clamp(.5rem, calc(.74rem + var(--row-extra-font,0px)), 2rem);}
+  table.data{font-size:clamp(.62rem, calc(.74rem + var(--row-extra-font,0px)), 2rem);}
   .formgrid{grid-template-columns:1fr;}
 }
 </style>
@@ -438,7 +429,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-07-17';
+const BUILD_TAG = '2026-12-07-18';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -3739,7 +3730,31 @@ function rowFitStyle(){
   // flash visuel le temps que le script s'exécute.
   const cached = nav.tabId!=null ? rowStretchCache[nav.tabId] : null;
   if(!cached) return '';
-  return ` style="--row-extra-pad:${cached.pad}px;--row-extra-font:${cached.font}px;--row-fixed-h:${cached.rowHeightPx}px;"`;
+  return ` style="--row-extra-pad:${cached.pad}px;--row-extra-font:${cached.font}px;"`;
+}
+function bisectRowPad(table, boxHeight, applyPad){
+  // Recherche par dichotomie : la hauteur des lignes est strictement
+  // croissante avec pad, donc ça converge toujours vers la même valeur
+  // stable, quel que soit le point de départ.
+  // Le plancher négatif permet de resserrer les lignes en dessous de leur
+  // taille de base (police + icônes) quand beaucoup d'élèves doivent tenir
+  // sur l'écran ; les tailles minimales absolues sont garanties côté CSS
+  // (clamp). Le plafond est une taille "normale" légèrement plus
+  // confortable que la taille de base, utilisée dès qu'une classe tient
+  // à l'aise (donc fixe en pratique pour la plupart des classes) ; les
+  // classes trop chargées pour y tenir redescendent en dessous.
+  let lo = -16, hi = 8;
+  const diff = boxHeight - table.scrollHeight;
+  if(Math.abs(diff) <= 4){
+    return parseFloat(table.style.getPropertyValue('--row-extra-pad')) || 0;
+  }
+  for(let i=0; i<10; i++){
+    const mid = (lo+hi)/2;
+    applyPad(mid);
+    if(table.scrollHeight <= boxHeight) lo = mid; else hi = mid;
+  }
+  applyPad(lo);
+  return lo;
 }
 function autoShrinkRows(el, boxHeight){
   const table = el.querySelector('table.data');
@@ -3752,57 +3767,27 @@ function autoShrinkRows(el, boxHeight){
   };
   // La référence, c'est le tableau "Élèves" de la classe/groupe : ses
   // dimensions sont bonnes (peu d'en-têtes au-dessus). Les autres onglets
-  // de la même classe (Appel, Évaluations, Équipes...) réutilisent
-  // simplement cette taille sans jamais la recalculer eux-mêmes — ni au
-  // clic, ni à cause d'un en-tête plus ou moins chargé (légendes
-  // d'évaluation, badges...). Seul l'onglet Élèves recalcule.
+  // de la même classe (Appel, Évaluations, Équipes...) réutilisent cette
+  // taille sans la recalculer eux-mêmes — ni au clic, ni à cause d'un
+  // en-tête plus ou moins chargé (légendes d'évaluation, badges...). Seul
+  // l'onglet Élèves décide de la valeur mémorisée pour la classe/le
+  // groupe. S'il n'a pas encore été affiché depuis le chargement de la
+  // page (ex. l'appli rouvre directement sur Appel), on calcule quand
+  // même un repli pour cet onglet, pour ne pas rester à la taille non
+  // réduite en attendant — ce repli n'écrase pas la mémorisation d'Élèves.
   const cacheKey = nav.tabId;
   const isElevesView = nav.section==='eleves';
   if(!isElevesView){
     const cached = cacheKey!=null ? rowStretchCache[cacheKey] : null;
     if(cached){
       applyPad(parseFloat(cached.pad));
-      // En plus du réglage pad/police, on impose la hauteur de ligne
-      // mesurée sur Élèves : les cellules d'Appel/Équipes contiennent des
-      // pastilles et boutons qui, même réduits au même réglage, ajoutent
-      // un peu plus de hauteur qu'un simple texte — sans cette contrainte
-      // directe, leurs lignes restaient légèrement plus grandes que
-      // celles d'Élèves.
-      if(cached.rowHeightPx) table.style.setProperty('--row-fixed-h', cached.rowHeightPx+'px');
+    } else {
+      bisectRowPad(table, boxHeight, applyPad);
     }
     return;
   }
-  // Recherche par dichotomie : la hauteur des lignes est strictement
-  // croissante avec pad, donc ça converge toujours vers la même valeur
-  // stable, quel que soit le point de départ.
-  // Le plancher négatif permet de resserrer les lignes en dessous de leur
-  // taille de base (police + icônes) quand beaucoup d'élèves doivent tenir
-  // sur l'écran ; les tailles minimales absolues sont garanties côté CSS
-  // (clamp). Le plafond est une taille "normale" légèrement plus
-  // confortable que la taille de base, utilisée dès qu'une classe tient
-  // à l'aise (donc fixe en pratique pour la plupart des classes) ; les
-  // classes trop chargées pour y tenir redescendent en dessous.
-  let lo = -16, hi = 8;
-  let diff = boxHeight - table.scrollHeight;
-  if(Math.abs(diff) > 4){
-    for(let i=0; i<10; i++){
-      const mid = (lo+hi)/2;
-      applyPad(mid);
-      if(table.scrollHeight <= boxHeight) lo = mid; else hi = mid;
-    }
-    applyPad(lo);
-  } else {
-    // Tient déjà à l'aise au réglage courant : on mémorise quand même sa
-    // hauteur de ligne réelle, pour que les autres onglets puissent s'y
-    // aligner (sinon ils ne trouvaient aucune valeur mémorisée du tout
-    // dans ce cas — le cas le plus fréquent — et gardaient leur propre
-    // taille naturelle, différente d'Élèves).
-    lo = parseFloat(table.style.getPropertyValue('--row-extra-pad')) || 0;
-  }
-  const sampleRow = table.tBodies[0] && table.tBodies[0].rows[0];
-  const rowHeightPx = sampleRow ? Math.round(sampleRow.getBoundingClientRect().height) : null;
-  if(rowHeightPx) table.style.setProperty('--row-fixed-h', rowHeightPx+'px');
-  if(cacheKey!=null) rowStretchCache[cacheKey] = {pad: lo.toFixed(1), font: (lo*0.45).toFixed(1), rowHeightPx};
+  const lo = bisectRowPad(table, boxHeight, applyPad);
+  if(cacheKey!=null) rowStretchCache[cacheKey] = {pad: lo.toFixed(1), font: (lo*0.45).toFixed(1)};
 }
 let fitLog = [];
 function logFit(source, vh, top, gapBelow, h, prevPx, scrollHeightBefore, scrollHeightAfter){
