@@ -431,7 +431,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-07-11';
+const BUILD_TAG = '2026-12-07-12';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -692,6 +692,14 @@ function migrateState(){
           delete tab.activities[oldName];
         }
       });
+    }
+    if(tab.kind==='classe' && normalize(tab.name)==='4eme3'){
+      const desiredOrder = ['TT','ACRO','VB','Haies','Ultimate'];
+      const special = tab.activityOrder.filter(a=>a===CONSEIL_TAB_NAME || a===THEORIE_TAB_NAME);
+      const sport = tab.activityOrder.filter(a=>!special.includes(a));
+      const reordered = desiredOrder.filter(a=>sport.includes(a));
+      const leftover = sport.filter(a=>!desiredOrder.includes(a));
+      tab.activityOrder = [...special, ...reordered, ...leftover];
     }
     Object.entries(tab.activities||{}).forEach(([actName, act])=>{
       if(act.evaluations && !act.evaluations.rolesSociaux){
