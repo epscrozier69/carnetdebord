@@ -222,6 +222,15 @@ table.data th,table.data td{
   width:1px;
   touch-action:manipulation;
 }
+table.data tbody td{
+  /* Hauteur forcée (calculée depuis l'onglet Élèves de la classe/du
+     groupe) : certaines cases (Appel, Équipes...) contiennent des pastilles
+     et boutons qui, même réduits, ajoutent un peu plus de hauteur que du
+     texte simple ; sans cette contrainte, leurs lignes restaient un peu
+     plus grandes que celles d'Élèves malgré le même réglage de base. */
+  height:var(--row-fixed-h, auto);
+  overflow:hidden;
+}
 table.data th{
   position:sticky;top:0;
   color:#fff;
@@ -431,7 +440,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-07-14';
+const BUILD_TAG = '2026-12-07-15';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -3720,7 +3729,7 @@ function rowFitStyle(){
   // flash visuel le temps que le script s'exécute.
   const cached = nav.tabId!=null ? rowStretchCache[nav.tabId] : null;
   if(!cached) return '';
-  return ` style="--row-extra-pad:${cached.pad}px;--row-extra-font:${cached.font}px;"`;
+  return ` style="--row-extra-pad:${cached.pad}px;--row-extra-font:${cached.font}px;--row-fixed-h:${cached.rowHeightPx}px;"`;
 }
 function autoShrinkRows(el, boxHeight){
   const table = el.querySelector('table.data');
@@ -3736,17 +3745,23 @@ function autoShrinkRows(el, boxHeight){
   // de la même classe (Appel, Évaluations, Équipes...) réutilisent
   // simplement cette taille sans jamais la recalculer eux-mêmes — ni au
   // clic, ni à cause d'un en-tête plus ou moins chargé (légendes
-  // d'évaluation, badges...). Seul l'onglet Élèves recalcule, et seulement
-  // quand sa propre taille mémorisée n'est pas déjà bonne.
+  // d'évaluation, badges...). Seul l'onglet Élèves recalcule.
   const cacheKey = nav.tabId;
   const isElevesView = nav.section==='eleves';
   if(!isElevesView){
     const cached = cacheKey!=null ? rowStretchCache[cacheKey] : null;
-    if(cached) applyPad(parseFloat(cached.pad));
+    if(cached){
+      applyPad(parseFloat(cached.pad));
+      // En plus du réglage pad/police, on impose la hauteur de ligne
+      // mesurée sur Élèves : les cellules d'Appel/Équipes contiennent des
+      // pastilles et boutons qui, même réduits au même réglage, ajoutent
+      // un peu plus de hauteur qu'un simple texte — sans cette contrainte
+      // directe, leurs lignes restaient légèrement plus grandes que
+      // celles d'Élèves.
+      if(cached.rowHeightPx) table.style.setProperty('--row-fixed-h', cached.rowHeightPx+'px');
+    }
     return;
   }
-  let diff = boxHeight - table.scrollHeight;
-  if(Math.abs(diff) <= 4) return;
   // Recherche par dichotomie : la hauteur des lignes est strictement
   // croissante avec pad, donc ça converge toujours vers la même valeur
   // stable, quel que soit le point de départ.
@@ -3758,13 +3773,26 @@ function autoShrinkRows(el, boxHeight){
   // à l'aise (donc fixe en pratique pour la plupart des classes) ; les
   // classes trop chargées pour y tenir redescendent en dessous.
   let lo = -16, hi = 8;
-  for(let i=0; i<10; i++){
-    const mid = (lo+hi)/2;
-    applyPad(mid);
-    if(table.scrollHeight <= boxHeight) lo = mid; else hi = mid;
+  let diff = boxHeight - table.scrollHeight;
+  if(Math.abs(diff) > 4){
+    for(let i=0; i<10; i++){
+      const mid = (lo+hi)/2;
+      applyPad(mid);
+      if(table.scrollHeight <= boxHeight) lo = mid; else hi = mid;
+    }
+    applyPad(lo);
+  } else {
+    // Tient déjà à l'aise au réglage courant : on mémorise quand même sa
+    // hauteur de ligne réelle, pour que les autres onglets puissent s'y
+    // aligner (sinon ils ne trouvaient aucune valeur mémorisée du tout
+    // dans ce cas — le cas le plus fréquent — et gardaient leur propre
+    // taille naturelle, différente d'Élèves).
+    lo = parseFloat(table.style.getPropertyValue('--row-extra-pad')) || 0;
   }
-  applyPad(lo);
-  if(cacheKey!=null) rowStretchCache[cacheKey] = {pad: lo.toFixed(1), font: (lo*0.45).toFixed(1)};
+  const sampleRow = table.tBodies[0] && table.tBodies[0].rows[0];
+  const rowHeightPx = sampleRow ? Math.round(sampleRow.getBoundingClientRect().height) : null;
+  if(rowHeightPx) table.style.setProperty('--row-fixed-h', rowHeightPx+'px');
+  if(cacheKey!=null) rowStretchCache[cacheKey] = {pad: lo.toFixed(1), font: (lo*0.45).toFixed(1), rowHeightPx};
 }
 let fitLog = [];
 function logFit(source, vh, top, gapBelow, h, prevPx, scrollHeightBefore, scrollHeightAfter){
