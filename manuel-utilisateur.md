@@ -135,9 +135,7 @@ Sur chaque tableau de l'application (appel, notes, conseil de classe, théorie, 
 
 Lorsque vous cliquez sur une case pour valider une note ou une présence, le nom de l'élève concerné (dans la première colonne du tableau) est mis en surbrillance, ce qui permet de repérer facilement sur quelle ligne on vient d'intervenir. La surbrillance reste affichée jusqu'au prochain clic sur une autre case, ou disparaît si vous changez d'onglet, de classe ou d'activité.
 
-Le bouton **ℹ️** en haut de l'écran, à côté du numéro de version, affiche ou masque les bandeaux d'aide (explications en haut des tableaux d'évaluation). Ils sont masqués par défaut pour laisser le maximum de place au tableau et voir davantage d'élèves sans défiler ; cliquez sur ℹ️ si vous avez besoin de les relire.
-
-Pour les critères TB/S/F/I d'une compétence (Attitude, Implication, Capacités...), un lien **« ▾ Masquer les critères »** / **« ▸ Afficher les critères »** juste au-dessus du tableau permet de les replier/déplier directement depuis cet écran, sans passer par le bouton ℹ️ général.
+Pour les critères TB/S/F/I d'une compétence (Attitude, Implication, Capacités...), **cliquez directement sur le bandeau des critères** au-dessus du tableau pour le replier (il ne reste alors qu'une ligne « ▸ Critères ») ou le redéplier — utile pour voir davantage d'élèves sans défiler.
 
 ## 9. Élèves en retard, dispensés, absents : impact sur les cases d'évaluation
 

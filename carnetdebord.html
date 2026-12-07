@@ -177,7 +177,6 @@ header.app-header h1{
 .card h3{margin:0 0 8px;font-size:.92rem;color:var(--ink-soft);font-weight:700;}
 .muted{color:var(--ink-soft);font-size:.82rem;}
 .legend{font-size:.78rem;color:var(--ink-soft);background:var(--primary-light);border-left:4px solid var(--primary);border-radius:7px;padding:7px 11px;margin-bottom:10px;display:inline-block;}
-body.hide-legend .legend{display:none;}
 
 .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px;}
 .btn{
@@ -426,7 +425,6 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
       </div>
     </div>
   </div>
-  <button class="hbtn" id="legendToggleBtn" title="Afficher/masquer les bandeaux d'aide (pour gagner de la place)" onclick="toggleLegends()">ℹ️ Aide</button>
   <button class="hbtn" id="syncStatusBtn" onclick="openSyncModal()">🔄 Synchro : non configurée</button>
   <button class="hbtn primary2" onclick="openImportModal()">+ Importer une classe / un groupe</button>
   <button class="hbtn" onclick="exportBackup()">💾 Exporter sauvegarde</button>
@@ -440,7 +438,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-07-16';
+const BUILD_TAG = '2026-12-07-17';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -3477,10 +3475,12 @@ function renderSimpleEval(tab, act, activityLabel, key, evalObj, title, legendHt
     ${(()=>{
       const legendKey = tab.id+'|'+activityLabel+'|'+key;
       const collapsed = !!collapsedCriteria[legendKey];
-      return `<div style="cursor:pointer;font-size:.72rem;font-weight:700;color:${catColor};margin:2px 0;" onclick="toggleCriteriaLegend('${escapeAct(legendKey)}')">${collapsed?'▸ Afficher les critères':'▾ Masquer les critères'}</div>
-      ${collapsed?'':`<p class="legend" style="border-left-color:${catColor};${allowCriteriaEdit?'margin-bottom:4px;':''}">${legendHtml}</p>`}`;
+      if(collapsed){
+        return `<p class="legend" style="border-left-color:${catColor};cursor:pointer;" onclick="toggleCriteriaLegend('${escapeAct(legendKey)}')">▸ Critères (cliquer pour afficher)</p>`;
+      }
+      return `<p class="legend" style="border-left-color:${catColor};cursor:pointer;${allowCriteriaEdit?'margin-bottom:4px;':''}" onclick="toggleCriteriaLegend('${escapeAct(legendKey)}')">${legendHtml}</p>
+      ${allowCriteriaEdit?renderCriteriaChips(tab.id, activityLabel, key, evalObj.criteria):''}`;
     })()}
-    ${allowCriteriaEdit?renderCriteriaChips(tab.id, activityLabel, key, evalObj.criteria):''}
     <div class="table-scroll"><table class="data"${rowFitStyle(students.length)}><thead><tr><th class="num" style="background:${catColor}">N°</th><th class="name" style="background:${catColor}">Élève</th>`;
   seancesSorted.forEach((se,i)=>{
     html += `<th style="background:${colorForColCat(catColor,i)}">
@@ -3876,12 +3876,6 @@ if(buildTagEl){
   const m = BUILD_TAG.match(/^(\d{4})-(\d{2})-(\d{2})-(\d+)$/);
   buildTagEl.textContent = m ? `${m[3]}/${m[2]}/${m[1]}-${m[4]}` : BUILD_TAG;
 }
-function toggleLegends(){
-  const hidden = document.body.classList.toggle('hide-legend');
-  try{ localStorage.setItem('cdb_hide_legend', hidden ? '1' : '0'); }catch(e){}
-  scheduleFit();
-}
-try{ if(localStorage.getItem('cdb_hide_legend')!=='0') document.body.classList.add('hide-legend'); }catch(e){}
 updateSyncStatusUI();
 if(syncConfig) pullFromAppsScript();
 setInterval(()=>{ if(syncConfig && !syncState.busy) pullFromAppsScript(); }, 60000);
