@@ -440,7 +440,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-07-15';
+const BUILD_TAG = '2026-12-07-16';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -3450,6 +3450,11 @@ function toggleSimpleDateOrder(tabId, activityLabel, key){
   nav.simpleDateOrderByKey = Object.assign({}, nav.simpleDateOrderByKey, {[k]: cur==='desc'?'asc':'desc'});
   renderApp();
 }
+let collapsedCriteria = {};
+function toggleCriteriaLegend(key){
+  collapsedCriteria[key] = !collapsedCriteria[key];
+  renderApp();
+}
 function renderSimpleEval(tab, act, activityLabel, key, evalObj, title, legendHtml, catColor, allowCriteriaEdit, extraToolbarHtml){
   const students = sortedStudents(tab.students);
   const isCustom = key.startsWith('custom_');
@@ -3469,7 +3474,12 @@ function renderSimpleEval(tab, act, activityLabel, key, evalObj, title, legendHt
       <button class="btn secondary small" title="Coller un tableau (Excel/Word) : chaque colonne devient une évaluation de cette compétence, remplie pour tous les élèves d'un coup" onclick="openPasteTableModal('${tab.id}','${escapeAct(activityLabel)}','${key}')">📋 Coller un tableau</button>
       <button class="btn secondary small" title="Changer l'ordre des colonnes" onclick="toggleSimpleDateOrder('${tab.id}','${escapeAct(activityLabel)}','${key}')">${dateOrder==='desc'?'Récent → ancien':'Ancien → récent'}</button>
     </div>
-    <p class="legend" style="border-left-color:${catColor};${allowCriteriaEdit?'margin-bottom:4px;':''}">${legendHtml}</p>
+    ${(()=>{
+      const legendKey = tab.id+'|'+activityLabel+'|'+key;
+      const collapsed = !!collapsedCriteria[legendKey];
+      return `<div style="cursor:pointer;font-size:.72rem;font-weight:700;color:${catColor};margin:2px 0;" onclick="toggleCriteriaLegend('${escapeAct(legendKey)}')">${collapsed?'▸ Afficher les critères':'▾ Masquer les critères'}</div>
+      ${collapsed?'':`<p class="legend" style="border-left-color:${catColor};${allowCriteriaEdit?'margin-bottom:4px;':''}">${legendHtml}</p>`}`;
+    })()}
     ${allowCriteriaEdit?renderCriteriaChips(tab.id, activityLabel, key, evalObj.criteria):''}
     <div class="table-scroll"><table class="data"${rowFitStyle(students.length)}><thead><tr><th class="num" style="background:${catColor}">N°</th><th class="name" style="background:${catColor}">Élève</th>`;
   seancesSorted.forEach((se,i)=>{

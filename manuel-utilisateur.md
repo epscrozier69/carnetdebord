@@ -137,6 +137,8 @@ Lorsque vous cliquez sur une case pour valider une note ou une présence, le nom
 
 Le bouton **ℹ️** en haut de l'écran, à côté du numéro de version, affiche ou masque les bandeaux d'aide (explications en haut des tableaux d'évaluation). Ils sont masqués par défaut pour laisser le maximum de place au tableau et voir davantage d'élèves sans défiler ; cliquez sur ℹ️ si vous avez besoin de les relire.
 
+Pour les critères TB/S/F/I d'une compétence (Attitude, Implication, Capacités...), un lien **« ▾ Masquer les critères »** / **« ▸ Afficher les critères »** juste au-dessus du tableau permet de les replier/déplier directement depuis cet écran, sans passer par le bouton ℹ️ général.
+
 ## 9. Élèves en retard, dispensés, absents : impact sur les cases d'évaluation
 
 Quand une évaluation est datée le même jour qu'un appel, la case de notation de l'élève peut être **remplacée par un badge non cliquable** reprenant le statut de présence de l'appel du jour (ex. « Absent », « Dispensé »), au lieu de la case normale. C'est un report automatique du motif d'absence de l'appel vers l'évaluation : vous n'avez rien à ressaisir, l'application affiche directement le motif.
