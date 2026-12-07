@@ -69,7 +69,7 @@ body{
     var(--bg);
   background-attachment:fixed;
 }
-button{font-family:inherit;cursor:pointer;}
+button{font-family:inherit;cursor:pointer;touch-action:manipulation;}
 input,select,textarea{font-family:inherit;}
 header.app-header{
   background:linear-gradient(115deg,#4338ca 0%,#6d28d9 55%,#0891b2 100%);
@@ -219,6 +219,7 @@ table.data th,table.data td{
   text-align:center;
   vertical-align:middle;
   width:1px;
+  touch-action:manipulation;
 }
 table.data th{
   position:sticky;top:0;
@@ -258,7 +259,7 @@ table.data tr:nth-child(even) td{background:#e8ebf5;}
 table.data tr:nth-child(even) td.name{background:#dde1f2;}
 table.data tbody tr:hover td.num,table.data tbody tr:hover td.name{background:#bae6fd!important;}
 
-.cell-click{cursor:pointer;border-radius:7px;padding:clamp(0px, calc(2px + var(--row-extra-pad,0px)), 20px) clamp(2px, calc(7px + var(--row-extra-pad,0px)*.5), 20px);display:inline-block;min-width:clamp(14px, calc(26px + var(--row-extra-pad,0px)), 26px);font-weight:800;box-shadow:0 1px 2px rgba(0,0,0,.1);transition:.12s;}
+.cell-click{cursor:pointer;touch-action:manipulation;border-radius:7px;padding:clamp(0px, calc(2px + var(--row-extra-pad,0px)), 20px) clamp(2px, calc(7px + var(--row-extra-pad,0px)*.5), 20px);display:inline-block;min-width:clamp(14px, calc(26px + var(--row-extra-pad,0px)), 26px);font-weight:800;box-shadow:0 1px 2px rgba(0,0,0,.1);transition:.12s;}
 @media (hover:hover){
   .cell-click:hover{outline:2px solid rgba(67,56,202,.3);transform:scale(1.06);}
 }
@@ -288,10 +289,10 @@ body.starter-dragging .starter-drop-target{outline:2px dashed rgba(37,99,235,.5)
 .equipe-card{background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.06);flex:1 1 200px;min-width:180px;max-width:260px;overflow:hidden;}
 .equipe-card-head{color:#fff;font-weight:800;font-size:.82rem;padding:7px 34px 7px 10px;display:flex;align-items:center;gap:6px;position:relative;}
 .equipe-card-head .col-count{margin-left:auto;}
-.equipe-drop-target{min-height:60px;padding:8px;display:flex;flex-direction:column;gap:6px;cursor:pointer;}
-.equipe-chip{background:var(--primary-light);color:var(--primary);border-radius:7px;padding:6px 9px;font-weight:700;font-size:.8rem;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:6px;box-shadow:0 1px 2px rgba(0,0,0,.08);}
+.equipe-drop-target{min-height:60px;padding:8px;display:flex;flex-direction:column;gap:6px;cursor:pointer;touch-action:manipulation;}
+.equipe-chip{background:var(--primary-light);color:var(--primary);border-radius:7px;padding:6px 9px;font-weight:700;font-size:.8rem;cursor:pointer;touch-action:manipulation;display:flex;align-items:center;justify-content:space-between;gap:6px;box-shadow:0 1px 2px rgba(0,0,0,.08);}
 .equipe-chip.selected{outline:2px solid var(--primary);background:#fff;box-shadow:0 0 0 3px rgba(67,56,202,.2);}
-.equipe-poste{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#fff;border:1.5px solid var(--primary);color:var(--primary);font-weight:800;font-size:.68rem;flex-shrink:0;cursor:pointer;}
+.equipe-poste{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#fff;border:1.5px solid var(--primary);color:var(--primary);font-weight:800;font-size:.68rem;flex-shrink:0;cursor:pointer;touch-action:manipulation;}
 .equipe-poste.set{background:var(--primary);color:#fff;}
 .chip-toggle{border:2px solid var(--chip,#94a3b8);background:#fff;color:var(--chip,#475569);font-weight:800;font-size:.75rem;padding:5px 12px;border-radius:999px;cursor:pointer;transition:.12s;}
 .chip-toggle.on{background:var(--chip,#475569);color:#fff;}
@@ -429,7 +430,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-07-07';
+const BUILD_TAG = '2026-12-07-08';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
