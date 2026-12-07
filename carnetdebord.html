@@ -430,7 +430,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-07-09';
+const BUILD_TAG = '2026-12-07-10';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -3714,13 +3714,24 @@ function autoShrinkRows(el, boxHeight){
     table.style.setProperty('--row-extra-pad', p.toFixed(1)+'px');
     table.style.setProperty('--row-extra-font', (p*0.45).toFixed(1)+'px');
   };
+  // Une fois calculée pour un nombre d'élèves donné, la taille ne bouge
+  // plus — ni au clic (qui change le contenu d'une case, pas le nombre de
+  // lignes), ni d'un onglet à l'autre pour la même classe (Élèves, Appel,
+  // Équipes...). Recalculer à chaque rendu, même avec une dichotomie
+  // déterministe, pouvait donner un résultat légèrement différent d'un
+  // tableau à l'autre selon son contenu exact (en-têtes plus ou moins
+  // hauts, badge qui apparaît...), perçu comme un "zoom" qui bascule ou
+  // comme une incohérence entre onglets. Le cache est vidé uniquement sur
+  // un vrai redimensionnement d'écran (plus bas).
+  if(rowStretchCache[cacheKey]){
+    applyPad(parseFloat(rowStretchCache[cacheKey].pad));
+    return;
+  }
   let diff = boxHeight - table.scrollHeight;
   if(Math.abs(diff) <= 4) return;
   // Recherche par dichotomie : la hauteur des lignes est strictement
   // croissante avec pad, donc ça converge toujours vers la même valeur
-  // stable, quel que soit le point de départ — contrairement à un calcul
-  // par pas, qui pouvait repartir d'un état différent à chaque clic et
-  // "sauter" d'une taille à l'autre (c'était le zoom qui bascule au clic).
+  // stable, quel que soit le point de départ.
   // Le plancher négatif permet de resserrer les lignes en dessous de leur
   // taille de base (police + icônes) quand beaucoup d'élèves doivent tenir
   // sur l'écran ; les tailles minimales absolues sont garanties côté CSS
@@ -3794,8 +3805,9 @@ function scheduleFit(){
 }
 const appMutationObserver = new MutationObserver(scheduleFit);
 appMutationObserver.observe(document.getElementById('app'), {childList:true, subtree:true});
-window.addEventListener('resize', scheduleFit);
-window.addEventListener('orientationchange', scheduleFit);
+function scheduleFitAfterResize(){ rowStretchCache = {}; scheduleFit(); }
+window.addEventListener('resize', scheduleFitAfterResize);
+window.addEventListener('orientationchange', scheduleFitAfterResize);
 window.addEventListener('scroll', scheduleFit, {passive:true});
 if(window.visualViewport){
   window.visualViewport.addEventListener('resize', scheduleFit);
