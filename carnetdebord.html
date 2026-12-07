@@ -429,7 +429,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-07-18';
+const BUILD_TAG = '2026-12-07-19';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -1986,23 +1986,34 @@ function renderApp(){
   const tab = state.tabs[nav.tabId];
   const tabTone = tab.color || null;
   html += `<div class="tabbar sub2">`;
-  const elevesActive = nav.section==='eleves';
-  const elevesStyle = (elevesActive && tabTone) ? `style="background:linear-gradient(135deg,${tabTone},${shadeColor(tabTone,-24)});border-color:${tabTone};color:#fff;"` : '';
-  html += `<button class="${elevesActive?'active':''}" ${elevesStyle} onclick="setNav({section:'eleves'})">👥 Élèves</button>`;
-  tab.activityOrder.forEach(actName=>{
-    if(actName===THEORIE_TAB_NAME) return;
-    const isConseilBtn = actName===CONSEIL_TAB_NAME;
-    const active = nav.section==='activity'&&nav.activity===actName;
-    let actStyle = '';
-    if(isConseilBtn){
-      actStyle = `style="${active?'background:linear-gradient(135deg,#0f766e,#134e4a);border-color:#0f766e;color:#fff;':'background:#ccfbf1;border-color:#5eead4;color:#115e59;'}"`;
-    } else if(active && tabTone){
-      actStyle = `style="background:linear-gradient(135deg,${tabTone},${shadeColor(tabTone,-24)});border-color:${tabTone};color:#fff;"`;
+  if(nav.section==='activity' && tab.activities[nav.activity]){
+    // Les sous-onglets de l'activité (Appel/Théorie/Évaluations/Barème)
+    // s'affichent ici, sur la même ligne que la flèche de retour, au lieu
+    // d'une ligne séparée en dessous (c'était l'onglet "sub3") : ça évite
+    // que la place disponible au-dessus du tableau change selon qu'on
+    // regarde Élèves ou une activité, pour une même classe.
+    const act = tab.activities[nav.activity];
+    html += `<button class="tabbar-toggle" onclick="setNav({section:'eleves'})" title="Retour à la liste des activités">← ${escapeHtml(nav.activity)}</button>`;
+    html += renderActivitySubTabs(tab, act, nav.activity);
+  } else {
+    const elevesActive = nav.section==='eleves';
+    const elevesStyle = (elevesActive && tabTone) ? `style="background:linear-gradient(135deg,${tabTone},${shadeColor(tabTone,-24)});border-color:${tabTone};color:#fff;"` : '';
+    html += `<button class="${elevesActive?'active':''}" ${elevesStyle} onclick="setNav({section:'eleves'})">👥 Élèves</button>`;
+    tab.activityOrder.forEach(actName=>{
+      if(actName===THEORIE_TAB_NAME) return;
+      const isConseilBtn = actName===CONSEIL_TAB_NAME;
+      const active = nav.section==='activity'&&nav.activity===actName;
+      let actStyle = '';
+      if(isConseilBtn){
+        actStyle = `style="${active?'background:linear-gradient(135deg,#0f766e,#134e4a);border-color:#0f766e;color:#fff;':'background:#ccfbf1;border-color:#5eead4;color:#115e59;'}"`;
+      } else if(active && tabTone){
+        actStyle = `style="background:linear-gradient(135deg,${tabTone},${shadeColor(tabTone,-24)});border-color:${tabTone};color:#fff;"`;
+      }
+      html += `<button class="${active?'active':''}" ${actStyle} data-drag-id="${escapeHtml(actName)}" data-drag-kind="activity" data-drag-scope="${escapeHtml(tab.id)}" onpointerdown="dragPointerDown(event,'activity','${escapeAct(actName)}','${tab.id}')" onclick="if(!justDragged) setNav({section:'activity',activity:'${escapeAct(actName)}',activityMode:'appel'})">${escapeHtml(actName)}</button>`;
+    });
+    if(tab.kind!=='classe'){
+      html += `<button class="add" onclick="addActivity('${tab.id}')">+ Onglet</button>`;
     }
-    html += `<button class="${active?'active':''}" ${actStyle} data-drag-id="${escapeHtml(actName)}" data-drag-kind="activity" data-drag-scope="${escapeHtml(tab.id)}" onpointerdown="dragPointerDown(event,'activity','${escapeAct(actName)}','${tab.id}')" onclick="if(!justDragged) setNav({section:'activity',activity:'${escapeAct(actName)}',activityMode:'appel'})">${escapeHtml(actName)}</button>`;
-  });
-  if(tab.kind!=='classe'){
-    html += `<button class="add" onclick="addActivity('${tab.id}')">+ Onglet</button>`;
   }
   html += `</div>`;
 
@@ -2876,15 +2887,29 @@ function closeAppelNoteModal(){
 }
 
 /* ============================= ACTIVITY (Appel / Évaluations) ============================= */
+function renderActivitySubTabs(tab, act, activityLabel){
+  // Boutons Appel/Théorie/Évaluations/Barème (ou juste Théorie/Barème pour
+  // l'onglet Échauffement théorique) : affichés par renderApp() sur la
+  // même ligne que la flèche de retour, pas dans une ligne séparée en
+  // dessous — sinon la place disponible au-dessus du tableau change entre
+  // Élèves et Appel/Évaluations, pour rien.
+  if(act.isConseil || act.isEquipes) return '';
+  if(act.isTheorie){
+    if(!nav.activityMode || nav.activityMode==='appel') nav.activityMode='theorie';
+    return `<button class="${nav.activityMode==='theorie'?'active':''}" onclick="setNav({activityMode:'theorie'})">📊 Théorie</button>
+    <button class="${nav.activityMode==='bareme'?'active':''}" style="--cat:#ca8a04" onclick="setNav({activityMode:'bareme'})">📐 Barème</button>`;
+  }
+  if(!nav.activityMode) nav.activityMode='appel';
+  const hasTheorie = tab.activityOrder.includes(THEORIE_TAB_NAME);
+  return `<button class="${nav.activityMode==='appel'?'active':''}" onclick="setNav({activityMode:'appel'})">📋 Appel</button>
+    ${hasTheorie?`<button class="${nav.activityMode==='theorie'?'active':''}" style="${nav.activityMode==='theorie'?'background:linear-gradient(135deg,#b45309,#78350f);border-color:#b45309;color:#fff;':'background:#fef3c7;border-color:#fcd34d;color:#78350f;'}" onclick="setNav({activityMode:'theorie'})">📊 Théorie</button>`:''}
+    <button class="${nav.activityMode==='eval'?'active':''}" onclick="setNav({activityMode:'eval', evalCat: nav.evalCat || 'echauffement'})">📊 Évaluations</button>
+    <button class="${nav.activityMode==='bareme'?'active':''}" style="--cat:#ca8a04" onclick="setNav({activityMode:'bareme'})">📐 Barème</button>`;
+}
 function renderActivity(tab, act, activityLabel){
   if(!nav.activityMode) nav.activityMode='appel';
   const hasTheorie = tab.activityOrder.includes(THEORIE_TAB_NAME);
-  let html = `<div class="tabbar sub3">
-    <button class="${nav.activityMode==='appel'?'active':''}" onclick="setNav({activityMode:'appel'})">📋 Appel</button>
-    ${hasTheorie?`<button class="${nav.activityMode==='theorie'?'active':''}" style="${nav.activityMode==='theorie'?'background:linear-gradient(135deg,#b45309,#78350f);border-color:#b45309;color:#fff;':'background:#fef3c7;border-color:#fcd34d;color:#78350f;'}" onclick="setNav({activityMode:'theorie'})">📊 Théorie</button>`:''}
-    <button class="${nav.activityMode==='eval'?'active':''}" onclick="setNav({activityMode:'eval', evalCat: nav.evalCat || 'echauffement'})">📊 Évaluations</button>
-    <button class="${nav.activityMode==='bareme'?'active':''}" style="--cat:#ca8a04" onclick="setNav({activityMode:'bareme'})">📐 Barème</button>
-  </div>`;
+  let html = '';
   if(nav.activityMode==='appel'){
     html += renderAppel(tab, act, activityLabel);
   } else if(nav.activityMode==='bareme'){
@@ -2899,10 +2924,7 @@ function renderActivity(tab, act, activityLabel){
 
 function renderActivityTheorie(tab, act, activityLabel){
   if(!nav.activityMode || nav.activityMode==='appel') nav.activityMode='theorie';
-  let html = `<div class="tabbar sub3">
-    <button class="${nav.activityMode==='theorie'?'active':''}" onclick="setNav({activityMode:'theorie'})">📊 Théorie</button>
-    <button class="${nav.activityMode==='bareme'?'active':''}" style="--cat:#ca8a04" onclick="setNav({activityMode:'bareme'})">📐 Barème</button>
-  </div>`;
+  let html = '';
   if(nav.activityMode==='bareme'){
     html += renderBareme(tab, act, activityLabel);
   } else {
