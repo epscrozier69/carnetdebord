@@ -431,7 +431,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-07-13';
+const BUILD_TAG = '2026-12-07-14';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -3714,8 +3714,11 @@ function viewportHeight(){
   return document.documentElement.clientHeight || window.innerHeight;
 }
 let rowStretchCache = {};
-function rowFitStyle(rowCount){
-  const cached = rowStretchCache[rowCount];
+function rowFitStyle(){
+  // Pré-applique, avant même le calcul JS, la taille déjà connue pour
+  // cette classe/ce groupe (mémorisée depuis son onglet Élèves) — évite un
+  // flash visuel le temps que le script s'exécute.
+  const cached = nav.tabId!=null ? rowStretchCache[nav.tabId] : null;
   if(!cached) return '';
   return ` style="--row-extra-pad:${cached.pad}px;--row-extra-font:${cached.font}px;"`;
 }
@@ -3724,22 +3727,22 @@ function autoShrinkRows(el, boxHeight){
   if(!table) return;
   const rows = table.rows.length;
   if(!rows) return;
-  const cacheKey = table.tBodies[0] ? table.tBodies[0].rows.length : rows;
   const applyPad = (p)=>{
     table.style.setProperty('--row-extra-pad', p.toFixed(1)+'px');
     table.style.setProperty('--row-extra-font', (p*0.45).toFixed(1)+'px');
   };
-  // Une fois calculée pour un nombre d'élèves donné, la taille ne bouge
-  // plus — ni au clic (qui change le contenu d'une case, pas le nombre de
-  // lignes), ni d'un onglet à l'autre pour la même classe (Élèves, Appel,
-  // Équipes...). Recalculer à chaque rendu, même avec une dichotomie
-  // déterministe, pouvait donner un résultat légèrement différent d'un
-  // tableau à l'autre selon son contenu exact (en-têtes plus ou moins
-  // hauts, badge qui apparaît...), perçu comme un "zoom" qui bascule ou
-  // comme une incohérence entre onglets. Le cache est vidé uniquement sur
-  // un vrai redimensionnement d'écran (plus bas).
-  if(rowStretchCache[cacheKey]){
-    applyPad(parseFloat(rowStretchCache[cacheKey].pad));
+  // La référence, c'est le tableau "Élèves" de la classe/groupe : ses
+  // dimensions sont bonnes (peu d'en-têtes au-dessus). Les autres onglets
+  // de la même classe (Appel, Évaluations, Équipes...) réutilisent
+  // simplement cette taille sans jamais la recalculer eux-mêmes — ni au
+  // clic, ni à cause d'un en-tête plus ou moins chargé (légendes
+  // d'évaluation, badges...). Seul l'onglet Élèves recalcule, et seulement
+  // quand sa propre taille mémorisée n'est pas déjà bonne.
+  const cacheKey = nav.tabId;
+  const isElevesView = nav.section==='eleves';
+  if(!isElevesView){
+    const cached = cacheKey!=null ? rowStretchCache[cacheKey] : null;
+    if(cached) applyPad(parseFloat(cached.pad));
     return;
   }
   let diff = boxHeight - table.scrollHeight;
@@ -3761,7 +3764,7 @@ function autoShrinkRows(el, boxHeight){
     if(table.scrollHeight <= boxHeight) lo = mid; else hi = mid;
   }
   applyPad(lo);
-  rowStretchCache[cacheKey] = {pad: lo.toFixed(1), font: (lo*0.45).toFixed(1)};
+  if(cacheKey!=null) rowStretchCache[cacheKey] = {pad: lo.toFixed(1), font: (lo*0.45).toFixed(1)};
 }
 let fitLog = [];
 function logFit(source, vh, top, gapBelow, h, prevPx, scrollHeightBefore, scrollHeightAfter){
