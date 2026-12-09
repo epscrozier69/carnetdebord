@@ -429,7 +429,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-07-21';
+const BUILD_TAG = '2026-12-09-01';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -1303,6 +1303,11 @@ function isTaekwondoTab(tab){
 function isFutsalTab(tab){
   if(tab.kind==='classe') return false;
   return normalize(tab.name).includes('futsal');
+}
+function hidesEvalBareme(tab){
+  if(tab.kind==='classe') return false;
+  const n = normalize(tab.name);
+  return n.includes('futsal') || n.includes('sport partage');
 }
 function studentIsNiveau3(s){
   return /^3/.test(normalize(s.classe||''));
@@ -2901,6 +2906,11 @@ function renderActivitySubTabs(tab, act, activityLabel){
   }
   if(!nav.activityMode) nav.activityMode='appel';
   const hasTheorie = tab.activityOrder.includes(THEORIE_TAB_NAME);
+  if(hidesEvalBareme(tab)){
+    if(nav.activityMode==='eval' || nav.activityMode==='bareme') nav.activityMode = 'appel';
+    return `<button class="${nav.activityMode==='appel'?'active':''}" onclick="setNav({activityMode:'appel'})">📋 Appel</button>
+    ${hasTheorie?`<button class="${nav.activityMode==='theorie'?'active':''}" style="${nav.activityMode==='theorie'?'background:linear-gradient(135deg,#b45309,#78350f);border-color:#b45309;color:#fff;':'background:#fef3c7;border-color:#fcd34d;color:#78350f;'}" onclick="setNav({activityMode:'theorie'})">📊 Théorie</button>`:''}`;
+  }
   return `<button class="${nav.activityMode==='appel'?'active':''}" onclick="setNav({activityMode:'appel'})">📋 Appel</button>
     ${hasTheorie?`<button class="${nav.activityMode==='theorie'?'active':''}" style="${nav.activityMode==='theorie'?'background:linear-gradient(135deg,#b45309,#78350f);border-color:#b45309;color:#fff;':'background:#fef3c7;border-color:#fcd34d;color:#78350f;'}" onclick="setNav({activityMode:'theorie'})">📊 Théorie</button>`:''}
     <button class="${nav.activityMode==='eval'?'active':''}" onclick="setNav({activityMode:'eval', evalCat: nav.evalCat || 'echauffement'})">📊 Évaluations</button>
