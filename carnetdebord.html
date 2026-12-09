@@ -442,7 +442,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-09-10';
+const BUILD_TAG = '2026-12-09-11';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -2039,12 +2039,33 @@ function renderApp(){
 
   const tab = state.tabs[nav.tabId];
   html += `<div class="tabbar sub2">`;
-  // Sélecteur d'activité en menu déroulant (Élèves + chaque activité) au
-  // lieu d'une rangée de boutons : ça tient sur une seule ligne quelle que
-  // soit la classe, et libère de la hauteur pour le tableau en dessous.
-  // Les sous-onglets (Appel/Théorie/Évaluations/Barème) s'affichent sur
-  // cette même ligne, juste après le menu, quand une activité est choisie.
-  {
+  if(hidesEvalBareme(tab)){
+    // Futsal et SP n'ont que très peu d'onglets d'activité (Appel, parfois
+    // Équipes) : une rangée de boutons classique reste plus pratique qu'un
+    // menu déroulant pour un si petit nombre de choix. Pour ces deux
+    // groupes seulement, on garde donc l'ancienne présentation en boutons.
+    if(nav.section==='activity' && tab.activities[nav.activity]){
+      const act = tab.activities[nav.activity];
+      html += `<button class="tabbar-toggle" onclick="setNav({section:'eleves'})" title="Retour à la liste des activités">← ${escapeHtml(nav.activity)}</button>`;
+      html += renderActivitySubTabs(tab, act, nav.activity);
+    } else {
+      const elevesActive = nav.section==='eleves';
+      html += `<button class="${elevesActive?'active':''}" onclick="setNav({section:'eleves'})">👥 Élèves</button>`;
+      tab.activityOrder.forEach(actName=>{
+        if(actName===THEORIE_TAB_NAME) return;
+        const active = nav.section==='activity'&&nav.activity===actName;
+        html += `<button class="${active?'active':''}" onclick="setNav({section:'activity',activity:'${escapeAct(actName)}',activityMode:'appel'})">${escapeHtml(actName)}</button>`;
+      });
+      if(tab.kind!=='classe'){
+        html += `<button class="add" onclick="addActivity('${tab.id}')">+ Onglet</button>`;
+      }
+    }
+  } else {
+    // Sélecteur d'activité en menu déroulant (Élèves + chaque activité) au
+    // lieu d'une rangée de boutons : ça tient sur une seule ligne quelle que
+    // soit la classe, et libère de la hauteur pour le tableau en dessous.
+    // Les sous-onglets (Appel/Théorie/Évaluations/Barème) s'affichent sur
+    // cette même ligne, juste après le menu, quand une activité est choisie.
     const elevesSelected = nav.section==='eleves';
     html += `<select class="activity-select" onchange="selectActivityNav('${tab.id}', this.value)">
       <option value="__eleves__"${elevesSelected?' selected':''}>👥 Élèves</option>`;
