@@ -429,7 +429,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-09-01';
+const BUILD_TAG = '2026-12-09-02';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -1305,7 +1305,6 @@ function isFutsalTab(tab){
   return normalize(tab.name).includes('futsal');
 }
 function hidesEvalBareme(tab){
-  if(tab.kind==='classe') return false;
   const n = normalize(tab.name);
   return n.includes('futsal') || n.includes('sport partage');
 }
