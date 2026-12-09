@@ -441,7 +441,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-09-08';
+const BUILD_TAG = '2026-12-09-09';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -3849,6 +3849,28 @@ function bisectRowPad(table, boxHeight, applyPad){
   applyPad(lo);
   return lo;
 }
+function warmElevesCache(tab, boxHeight){
+  // Rend une copie invisible (hors écran, jamais peinte à l'écran) du
+  // tableau Élèves de cet onglet pour calculer sa taille de référence sans
+  // que l'utilisatrice ait besoin d'afficher Élèves elle-même au préalable.
+  const appEl = document.getElementById('app');
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;left:-9999px;top:0;width:'+((appEl&&appEl.clientWidth)||800)+'px;';
+  probe.innerHTML = renderEleves(tab);
+  document.body.appendChild(probe);
+  const probeTable = probe.querySelector('table.data');
+  let lo = null;
+  if(probeTable){
+    const target = boxHeight - scrollbarReserve();
+    lo = bisectRowPad(probeTable, target, (p)=>{
+      probeTable.style.setProperty('--row-extra-pad', p.toFixed(1)+'px');
+      probeTable.style.setProperty('--row-extra-font', (p*0.45).toFixed(1)+'px');
+    });
+    rowStretchCache[tab.id] = {pad: lo.toFixed(1), font: (lo*0.45).toFixed(1)};
+  }
+  document.body.removeChild(probe);
+  return lo;
+}
 function autoShrinkRows(el, boxHeight){
   const table = el.querySelector('table.data');
   if(!table) return;
@@ -3885,7 +3907,22 @@ function autoShrinkRows(el, boxHeight){
         bisectRowPad(table, target, applyPad);
       }
     } else {
-      bisectRowPad(table, target, applyPad);
+      // Pas encore de taille de référence Élèves pour cet onglet dans cette
+      // session (ex. l'appli rouvre directement sur une activité mémorisée,
+      // sans jamais afficher Élèves) : on la calcule quand même à partir
+      // d'une copie invisible du tableau Élèves, plutôt que de se baser sur
+      // CE tableau-ci (qui a ses propres boutons/badges) — pour ne plus
+      // dépendre du fait d'être déjà passé par l'onglet Élèves manuellement.
+      const refTab = cacheKey!=null ? state.tabs[cacheKey] : null;
+      const warmed = refTab ? warmElevesCache(refTab, boxHeight) : null;
+      if(warmed!=null){
+        applyPad(warmed);
+        if(table.scrollHeight > target + 2){
+          bisectRowPad(table, target, applyPad);
+        }
+      } else {
+        bisectRowPad(table, target, applyPad);
+      }
     }
     return;
   }
