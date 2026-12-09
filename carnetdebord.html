@@ -441,7 +441,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-09-07';
+const BUILD_TAG = '2026-12-09-08';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -3835,7 +3835,10 @@ function bisectRowPad(table, boxHeight, applyPad){
   // classes trop chargées pour y tenir redescendent en dessous.
   let lo = -16, hi = 8;
   const diff = boxHeight - table.scrollHeight;
-  if(Math.abs(diff) <= 4){
+  // Ne jamais considérer "assez bon" quand ça déborde encore (diff négatif) :
+  // la tolérance ne s'applique que quand il reste un peu de marge (0 à 4px),
+  // jamais quand une ligne dépasse déjà le cadre disponible.
+  if(diff >= 0 && diff <= 4){
     return parseFloat(table.style.getPropertyValue('--row-extra-pad')) || 0;
   }
   for(let i=0; i<10; i++){
@@ -3869,6 +3872,7 @@ function autoShrinkRows(el, boxHeight){
   const isElevesView = nav.section==='eleves';
   if(!isElevesView){
     const cached = cacheKey!=null ? rowStretchCache[cacheKey] : null;
+    const target = boxHeight - scrollbarReserve();
     if(cached){
       applyPad(parseFloat(cached.pad));
       // La taille d'Élèves est la référence, mais certains tableaux (Appel,
@@ -3877,11 +3881,11 @@ function autoShrinkRows(el, boxHeight){
       // Si ça déborde encore malgré la taille d'Élèves, on resserre ce
       // tableau précis un peu plus (sans toucher à la mémorisation partagée)
       // plutôt que de laisser un élève caché derrière un défilement.
-      if(table.scrollHeight > boxHeight + 2){
-        bisectRowPad(table, boxHeight - scrollbarReserve(), applyPad);
+      if(table.scrollHeight > target + 2){
+        bisectRowPad(table, target, applyPad);
       }
     } else {
-      bisectRowPad(table, boxHeight - scrollbarReserve(), applyPad);
+      bisectRowPad(table, target, applyPad);
     }
     return;
   }
