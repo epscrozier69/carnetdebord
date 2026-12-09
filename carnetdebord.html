@@ -429,7 +429,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-09-05';
+const BUILD_TAG = '2026-12-09-06';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -3834,6 +3834,15 @@ function autoShrinkRows(el, boxHeight){
     const cached = cacheKey!=null ? rowStretchCache[cacheKey] : null;
     if(cached){
       applyPad(parseFloat(cached.pad));
+      // La taille d'Élèves est la référence, mais certains tableaux (Appel,
+      // avec ses badges de présence/incidents) restent malgré tout un peu
+      // plus hauts à taille identique, mesuré via le panneau de diagnostic.
+      // Si ça déborde encore malgré la taille d'Élèves, on resserre ce
+      // tableau précis un peu plus (sans toucher à la mémorisation partagée)
+      // plutôt que de laisser un élève caché derrière un défilement.
+      if(table.scrollHeight > boxHeight + 2){
+        bisectRowPad(table, boxHeight - scrollbarReserve(), applyPad);
+      }
     } else {
       bisectRowPad(table, boxHeight - scrollbarReserve(), applyPad);
     }
