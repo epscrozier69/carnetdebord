@@ -48,7 +48,25 @@ self.addEventListener('fetch', (event) => {
         if (cached) {
           event.waitUntil(
             fetch(req, { cache: 'no-store' }).then((res) => {
-              if (res && res.ok) return caches.open(CACHE_NAME).then((cache) => cache.put(req, res.clone()));
+              if (!res || !res.ok) return;
+              const forCache = res.clone();
+              const forCompare = res.clone();
+              // On compare l'ancien contenu en cache au nouveau : si une
+              // vraie nouvelle version vient d'être mise en cache, on
+              // prévient les pages ouvertes pour qu'elles puissent proposer
+              // la mise à jour tout de suite, au lieu d'attendre que
+              // l'appli soit fermée puis rouverte une deuxième fois.
+              return Promise.all([
+                caches.open(CACHE_NAME).then((cache) => cache.put(req, forCache)),
+                cached.clone().text(),
+                forCompare.text()
+              ]).then(([, oldText, newText]) => {
+                if (oldText !== newText) {
+                  return self.clients.matchAll({ type: 'window' }).then((list) => {
+                    list.forEach((c) => c.postMessage({ type: 'CDB_NEW_VERSION_READY' }));
+                  });
+                }
+              });
             }).catch(() => {})
           );
           return cached;

@@ -428,6 +428,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
       </div>
     </div>
   </div>
+  <button class="hbtn" id="updateBanner" style="display:none;background:#16a34a;border-color:#15803d;color:#fff;font-weight:800;" onclick="location.reload()">⬇️ Nouvelle version disponible — appuyer pour mettre à jour</button>
   <button class="hbtn" id="syncStatusBtn" onclick="openSyncModal()">🔄 Synchro : non configurée</button>
   <button class="hbtn primary2" onclick="openImportModal()">+ Importer une classe / un groupe</button>
   <button class="hbtn" onclick="exportBackup()">💾 Exporter sauvegarde</button>
@@ -441,7 +442,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-09-09';
+const BUILD_TAG = '2026-12-09-10';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -4021,6 +4022,17 @@ window.addEventListener('offline', ()=>{ updateSyncStatusUI(); });
 if('serviceWorker' in navigator){
   window.addEventListener('load', ()=>{
     navigator.serviceWorker.register('./sw.js').then(reg=> reg.update().catch(()=>{})).catch(()=>{});
+  });
+  // Le service worker sert la page en cache instantanément puis la
+  // rafraîchit en arrière-plan (hors-ligne garanti) : sans ça, la nouvelle
+  // version n'apparaissait qu'au bout de deux fermetures/réouvertures de
+  // l'appli. Dès que le contenu mis en cache a changé, on affiche un
+  // bouton pour appliquer la mise à jour tout de suite, sans fermer l'appli.
+  navigator.serviceWorker.addEventListener('message', (event)=>{
+    if(event.data && event.data.type==='CDB_NEW_VERSION_READY'){
+      const banner = document.getElementById('updateBanner');
+      if(banner) banner.style.display = 'inline-flex';
+    }
   });
 }
 if(navigator.storage && navigator.storage.persist){
