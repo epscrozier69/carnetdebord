@@ -442,7 +442,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-09-11';
+const BUILD_TAG = '2026-12-10-01';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -3569,7 +3569,9 @@ function renderSimpleEval(tab, act, activityLabel, key, evalObj, title, legendHt
     })()}
     <div class="table-scroll"><table class="data"${rowFitStyle(students.length)}><thead><tr><th class="num" style="background:${catColor}">N°</th><th class="name" style="background:${catColor}">Élève</th>`;
   seancesSorted.forEach((se,i)=>{
-    html += `<th style="background:${colorForColCat(catColor,i)}">
+    const lockable = key==='echauffementTheorie';
+    html += `<th style="background:${colorForColCat(catColor,i)}${lockable&&se.locked?';outline:2px solid #fbbf24;outline-offset:-2px':''}">
+      ${lockable?`<button class="th-del" style="right:22px;background:${se.locked?'#f59e0b':'#475569'};" title="${se.locked?'Colonne verrouillée — cliquer pour déverrouiller':'Verrouiller cette colonne (plus de modification)'}" onclick="toggleSimpleLock('${tab.id}','${escapeAct(activityLabel)}','${key}','${se.id}')">${se.locked?'🔒':'🔓'}</button>`:''}
       <div style="font-weight:800;font-size:.68rem;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;" title="${escapeHtml(se.title||'Cliquer pour ajouter un titre')}" onclick="renameSimpleSeanceTitle('${tab.id}','${escapeAct(activityLabel)}','${key}','${se.id}')">${se.title?escapeHtml(se.title):'+ titre'}</div>
       <input type="date" value="${se.date}" style="width:100px;border:none;background:transparent;color:#fff;font-weight:700;" onchange="updateSimpleDate('${tab.id}','${escapeAct(activityLabel)}','${key}','${se.id}',this.value)">
       <button class="th-del" title="Supprimer cette évaluation" onclick="deleteSimpleSeance('${tab.id}','${escapeAct(activityLabel)}','${key}','${se.id}')">✕</button>
@@ -3617,6 +3619,13 @@ function renderSimpleEval(tab, act, activityLabel, key, evalObj, title, legendHt
   html += `</tbody></table></div></div></div>`;
   return html;
 }
+function toggleSimpleLock(tabId, activityLabel, key, seanceId){
+  const act = findActivity(tabId, activityLabel);
+  const se = findSimpleEval(act, key).seances.find(s=>s.id===seanceId);
+  if(!se) return;
+  se.locked = !se.locked;
+  saveState(); renderApp();
+}
 function findSimpleEval(act, key){
   if(key.startsWith('custom_')) return act.evaluations.custom.find(c=>c.id===key);
   return act.evaluations[key];
@@ -3629,6 +3638,7 @@ function addSimpleSeance(tabId, activityLabel, key){
 function setSimpleSeanceNote(tabId, activityLabel, key, seanceId, studentId){
   const act = findActivity(tabId, activityLabel);
   const se = findSimpleEval(act, key).seances.find(s=>s.id===seanceId);
+  if(se.locked) return;
   if(!se.notes) se.notes = {};
   const val = prompt('Note sur 20 :', se.notes[studentId]!=null?se.notes[studentId]:'');
   if(val==null) return;
@@ -3638,21 +3648,25 @@ function setSimpleSeanceNote(tabId, activityLabel, key, seanceId, studentId){
   saveState(); renderApp();
 }
 function deleteSimpleSeance(tabId, activityLabel, key, seanceId){
-  if(!confirm('Supprimer définitivement cette évaluation et ses notes ?')) return;
   const act = findActivity(tabId, activityLabel);
   const evalObj = findSimpleEval(act, key);
+  const _se = evalObj.seances.find(s=>s.id===seanceId);
+  if(_se && _se.locked){ alert('Colonne verrouillée : déverrouillez-la (🔓) avant de la supprimer.'); return; }
+  if(!confirm('Supprimer définitivement cette évaluation et ses notes ?')) return;
   evalObj.seances = evalObj.seances.filter(s=>s.id!==seanceId);
   saveState(); renderApp();
 }
 function updateSimpleDate(tabId, activityLabel, key, seanceId, val){
   const act = findActivity(tabId, activityLabel);
   const se = findSimpleEval(act, key).seances.find(s=>s.id===seanceId);
-  if(se) se.date = val;
+  if(se && !se.locked) se.date = val;
   saveState();
+  if(se && se.locked) renderApp();
 }
 function renameSimpleSeanceTitle(tabId, activityLabel, key, seanceId){
   const act = findActivity(tabId, activityLabel);
   const se = findSimpleEval(act, key).seances.find(s=>s.id===seanceId);
+  if(se.locked) return;
   const title = prompt('Titre de cette évaluation (optionnel) :', se.title||'');
   if(title==null) return;
   se.title = title;
@@ -3661,6 +3675,7 @@ function renameSimpleSeanceTitle(tabId, activityLabel, key, seanceId){
 function cycleSimpleLevel(tabId, activityLabel, key, seanceId, studentId){
   const act = findActivity(tabId, activityLabel);
   const se = findSimpleEval(act, key).seances.find(s=>s.id===seanceId);
+  if(se.locked) return;
   const cur = (se.marks[studentId] || '').replace(/[+-]$/,'');
   const idx = LEVEL_CYCLE.indexOf(cur);
   se.marks[studentId] = LEVEL_CYCLE[(idx+1)%LEVEL_CYCLE.length];
@@ -3669,6 +3684,7 @@ function cycleSimpleLevel(tabId, activityLabel, key, seanceId, studentId){
 function nuanceSimpleLevel(tabId, activityLabel, key, seanceId, studentId, delta){
   const act = findActivity(tabId, activityLabel);
   const se = findSimpleEval(act, key).seances.find(s=>s.id===seanceId);
+  if(se.locked) return;
   const cur = se.marks[studentId] || '';
   const base = cur.replace(/[+-]$/,'');
   if(!base) return;

@@ -68,6 +68,8 @@ Chaque tableau construit « une colonne par séance » (Appel, Échauffement th�
 
 Par défaut, les tableaux d'**Appel** affichent leurs colonnes du **plus récent au plus ancien**. Les autres tableaux (Échauffement théorie 6e, évaluations...) démarrent du plus ancien au plus récent par défaut.
 
+**Verrouiller une colonne (sous-onglet Théorie)** : chaque colonne du tableau Théorie porte un petit cadenas 🔓 à côté de la croix dans son en-tête. Un clic le passe en 🔒 (colonne entourée de jaune) : les notes, la date et le titre de cette colonne ne sont plus modifiables et elle ne peut plus être supprimée. Un nouveau clic sur le cadenas la déverrouille. Le verrou est conservé et synchronisé comme le reste des données.
+
 Chaque tableau mémorise **indépendamment** son propre sens de tri (le tri choisi sur l'appel d'une activité n'affecte pas le tri du tableau d'Attitude, par exemple) ; ce choix est conservé à la fermeture/réouverture de l'application (voir §3).
 
 ## 6. Noter l'échauffement théorique 6e
