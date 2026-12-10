@@ -442,7 +442,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-10-02';
+const BUILD_TAG = '2026-12-10-03';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -3571,7 +3571,7 @@ function renderSimpleEval(tab, act, activityLabel, key, evalObj, title, legendHt
   seancesSorted.forEach((se,i)=>{
     const lockable = key==='echauffementTheorie';
     html += `<th style="background:${colorForColCat(catColor,i)}${lockable&&se.locked?';outline:2px solid #fbbf24;outline-offset:-2px':''}">
-      ${lockable?`<button class="th-del" style="right:22px;background:${se.locked?'#f59e0b':'#475569'};" title="${se.locked?'Colonne verrouillée — cliquer pour déverrouiller':'Verrouiller cette colonne (plus de modification)'}" onclick="toggleSimpleLock('${tab.id}','${escapeAct(activityLabel)}','${key}','${se.id}')">${se.locked?'🔒':'🔓'}</button>`:''}
+      ${lockable?`<button class="th-del" style="right:auto;left:3px;background:${se.locked?'#f59e0b':'#475569'};" title="${se.locked?'Colonne verrouillée — cliquer pour déverrouiller':'Verrouiller cette colonne (plus de modification)'}" onclick="toggleSimpleLock('${tab.id}','${escapeAct(activityLabel)}','${key}','${se.id}')">${se.locked?'🔒':'🔓'}</button>`:''}
       <div style="font-weight:800;font-size:.68rem;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;" title="${escapeHtml(se.title||'Cliquer pour ajouter un titre')}" onclick="renameSimpleSeanceTitle('${tab.id}','${escapeAct(activityLabel)}','${key}','${se.id}')">${se.title?escapeHtml(se.title):'+ titre'}</div>
       <input type="date" value="${se.date}" style="width:100px;border:none;background:transparent;color:#fff;font-weight:700;" onchange="updateSimpleDate('${tab.id}','${escapeAct(activityLabel)}','${key}','${se.id}',this.value)">
       <button class="th-del" title="Supprimer cette évaluation" onclick="deleteSimpleSeance('${tab.id}','${escapeAct(activityLabel)}','${key}','${se.id}')">✕</button>
