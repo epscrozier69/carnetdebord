@@ -217,3 +217,11 @@ Le bouton **« 🔄 Synchro »** (en haut de l'écran, à côté du titre) ouvre
 ## 14. Rappel important : mise en ligne des modifications
 
 Toute modification apportée au fichier `carnetdebord.html` (ou à `sw.js`) sur votre ordinateur de travail **ne sera visible pour vous que sur cet ordinateur** jusqu'à ce que vous réuploadiez manuellement le(s) fichier(s) modifié(s) sur l'hébergement GitHub Pages. Pensez à toujours republier après une modification du code pour que les changements soient effectifs sur les appareils qui consultent la version en ligne.
+
+## Protection des données sur la tablette
+
+- **Copies automatiques** : l'application garde des copies de vos données sur l'appareil (à l'ouverture, toutes les 10 minutes en cas de modification, à la fermeture, et avant une réinitialisation, une restauration ou une synchro reçue). Les 10 dernières et une par jour (30 jours) sont conservées. Bouton **« 🛡️ Protection »** → « Restaurer ».
+- **Données disparues** : si l'application s'ouvre sans données alors qu'une copie existe, elle propose de la restaurer.
+- **Rappel de sauvegarde en fichier** : le bouton orange **« ⚠️ Sauvegarde à faire »** apparaît si aucun fichier n'a été exporté depuis 7 jours. Le fichier va dans le dossier Téléchargements.
+- **Alerte d'enregistrement** : un message s'affiche si la tablette n'arrive pas à enregistrer une modification.
+- **Limite** : « Effacer les données de navigation » (ou désinstaller le navigateur) supprime aussi les copies automatiques. Seuls le fichier exporté et la synchronisation y résistent.

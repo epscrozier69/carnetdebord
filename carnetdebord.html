@@ -431,6 +431,8 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
   <button class="hbtn" id="updateBanner" style="display:none;background:#16a34a;border-color:#15803d;color:#fff;font-weight:800;" onclick="location.reload()">⬇️ Nouvelle version disponible — appuyer pour mettre à jour</button>
   <button class="hbtn" id="syncStatusBtn" onclick="openSyncModal()">🔄 Synchro : non configurée</button>
   <button class="hbtn primary2" onclick="openImportModal()">+ Importer une classe / un groupe</button>
+  <button class="hbtn" id="backupReminder" style="display:none;background:#f59e0b;border-color:#d97706;color:#1f2937;font-weight:800;" onclick="exportBackup()">⚠️ Sauvegarde à faire — appuyer ici</button>
+  <button class="hbtn" onclick="openProtectionModal()">🛡️ Protection</button>
   <button class="hbtn" onclick="exportBackup()">💾 Exporter sauvegarde</button>
   <button class="hbtn" onclick="document.getElementById('restoreFile').click()">📂 Restaurer</button>
   <button class="hbtn danger" onclick="resetAll()">🗑 Réinitialiser</button>
@@ -442,7 +444,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-10-03';
+const BUILD_TAG = '2026-12-16-01';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -820,27 +822,174 @@ function saveNav(){
 loadNav();
 let importState = null;
 
+/* ============================= PROTECTION DES DONNÉES ============================= */
+// Copies automatiques dans IndexedDB (distinct du localStorage) + rappel de
+// sauvegarde en fichier. Une copie vide ne remplace jamais une copie remplie.
+const BK_DB = 'cdb_backups', BK_STORE = 'snaps';
+const BK_EVERY_MS = 10*60*1000;
+const BK_EXPORT_KEY = 'cdb_last_export';
+const BK_REMIND_MS = 7*24*3600*1000;
+let bkLastAt = 0, bkDirty = false, bkSaveAlerted = false, bkLoadFailed = false;
+let bkQueue = Promise.resolve();
+function bkOpen(){
+  return new Promise((ok,ko)=>{
+    const r = indexedDB.open(BK_DB, 1);
+    r.onupgradeneeded = ()=> r.result.createObjectStore(BK_STORE, {keyPath:'ts'});
+    r.onsuccess = ()=> ok(r.result);
+    r.onerror = ()=> ko(r.error);
+  });
+}
+function bkList(){
+  return bkOpen().then(db=>new Promise((ok,ko)=>{
+    const r = db.transaction(BK_STORE).objectStore(BK_STORE).getAll();
+    r.onsuccess = ()=>{ db.close(); ok(r.result.sort((a,b)=>b.ts-a.ts)); };
+    r.onerror = ()=>{ db.close(); ko(r.error); };
+  }));
+}
+function bkHasData(json){
+  try{ return Object.keys(JSON.parse(json).tabs||{}).length>0; }catch(e){ return false; }
+}
+// À garder : les 10 copies les plus récentes + la dernière de chacun des 30 derniers jours.
+function bkToDelete(list){
+  const days = new Set(), out = [];
+  list.forEach((s,i)=>{
+    const d = new Date(s.ts).toDateString();
+    const lastOfDay = !days.has(d);
+    days.add(d);
+    if(i<10 || (lastOfDay && days.size<=30)) return;
+    out.push(s.ts);
+  });
+  return out;
+}
+// json est capturé tout de suite, l'écriture est faite ensuite, dans l'ordre.
+function bkSnapshot(reason, json){
+  if(json===undefined){ try{ json = localStorage.getItem('cdb_state_v2'); }catch(e){} }
+  if(!json || !bkHasData(json)) return bkQueue;
+  bkLastAt = Date.now(); bkDirty = false;
+  bkQueue = bkQueue.then(async ()=>{
+    const list = await bkList();
+    if(list.length && list[0].json===json) return;
+    const rec = {ts: Math.max(Date.now(), list.length?list[0].ts+1:0), reason, students: roughDataSize(JSON.parse(json)), json};
+    const db = await bkOpen();
+    await new Promise((ok,ko)=>{
+      const tx = db.transaction(BK_STORE,'readwrite');
+      const store = tx.objectStore(BK_STORE);
+      store.put(rec);
+      bkToDelete([rec, ...list]).forEach(ts=>store.delete(ts));
+      tx.oncomplete = ()=>{ db.close(); ok(); };
+      tx.onerror = tx.onabort = ()=>{ db.close(); ko(tx.error); };
+    });
+  }).catch(e=>console.warn('backup failed', e));
+  return bkQueue;
+}
+function bkWrite(){
+  const json = JSON.stringify(state);
+  try{ localStorage.setItem('cdb_state_v2', json); }
+  catch(e){
+    // Mémoire pleine : on libère la copie "avant synchro" (déjà gardée dans IndexedDB) et on réessaie.
+    try{ localStorage.removeItem('cdb_state_v2_prev'); localStorage.setItem('cdb_state_v2', json); }
+    catch(e2){
+      console.warn('save failed', e2);
+      bkSnapshot('enregistrement impossible', json);
+      if(!bkSaveAlerted){ bkSaveAlerted = true; alert("⚠ Attention : la dernière modification n'a pas pu être enregistrée sur cet appareil (mémoire pleine ou bloquée). Touchez « 💾 Exporter sauvegarde » maintenant."); }
+      return;
+    }
+  }
+  bkDirty = true;
+  if(Date.now()-bkLastAt >= BK_EVERY_MS) bkSnapshot('automatique', json);
+}
+function bkLastExport(){ try{ return Number(localStorage.getItem(BK_EXPORT_KEY))||0; }catch(e){ return 0; } }
+function bkUpdateReminder(){
+  const btn = document.getElementById('backupReminder');
+  if(!btn) return;
+  const due = Object.keys(state.tabs||{}).length>0 && Date.now()-bkLastExport() > BK_REMIND_MS;
+  btn.style.display = due ? 'inline-flex' : 'none';
+}
+function bkDate(ts){ return new Date(ts).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); }
+async function openProtectionModal(){
+  await bkSnapshot('automatique');
+  let list = [], persisted = false;
+  try{ list = await bkList(); }catch(e){}
+  try{ persisted = !!(navigator.storage && navigator.storage.persisted && await navigator.storage.persisted()); }catch(e){}
+  const last = bkLastExport();
+  document.getElementById('modalRoot').innerHTML = `<div class="modal-overlay" onmousedown="if(event.target===this) closeModal()">
+    <div class="modal-box" style="max-width:560px;">
+      <h2>🛡️ Protection des données</h2>
+      <p class="legend">${persisted?'✅ Stockage protégé : la tablette ne supprimera pas les données toute seule pour faire de la place.':'⚠ Stockage non garanti : installez l\'application sur l\'écran d\'accueil, puis rouvrez-la.'}<br>
+      ${last?'Dernière sauvegarde en fichier : '+bkDate(last)+'.':'⚠ Aucune sauvegarde en fichier faite depuis cet appareil.'}<br>
+      ${syncConfig?'✅ Synchronisation configurée.':'⚠ Synchronisation non configurée.'}</p>
+      <p class="legend"><b>Attention :</b> « effacer les données de navigation » dans le navigateur supprime aussi les copies ci-dessous. Seuls le fichier (dossier Téléchargements) et la synchronisation y résistent.</p>
+      <button class="btn" onclick="exportBackup();closeModal()">💾 Exporter un fichier maintenant</button>
+      <h3 style="margin:14px 0 6px;">Copies automatiques</h3>
+      <div style="max-height:40vh;overflow:auto;">
+        ${list.length?list.map(s=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);">
+          <span style="font-size:.8rem;">${bkDate(s.ts)} — ${s.students} élève(s) — ${escapeHtml(s.reason)}</span>
+          <button class="btn ghost small" onclick="bkRestore(${s.ts})">Restaurer</button></div>`).join(''):'<p class="legend">Aucune copie pour le moment.</p>'}
+      </div>
+      <div class="modal-foot"><button class="btn ghost" onclick="closeModal()">Fermer</button></div>
+    </div>
+  </div>`;
+}
+function bkApply(json){
+  state = JSON.parse(json);
+  migrateState();
+  saveState();
+  nav = {tabId:null, section:'eleves', activity:null, evalCat:null, echSub:'theorie', seanceSel:{}};
+  closeModal();
+  renderApp();
+  bkUpdateReminder();
+}
+async function bkRestore(ts){
+  const snap = (await bkList()).find(s=>s.ts===ts);
+  if(!snap) return;
+  if(!confirm('Remplacer les données actuelles par la copie du '+bkDate(ts)+' ?')) return;
+  await bkSnapshot('avant restauration');
+  bkApply(snap.json);
+}
+// Au démarrage : si l'appareil n'a plus aucune donnée alors qu'une copie existe, proposer de la reprendre.
+async function bkStartup(){
+  try{ if(navigator.storage && navigator.storage.persist) await navigator.storage.persist(); }catch(e){}
+  try{
+    const list = await bkList();
+    let raw = null;
+    try{ raw = localStorage.getItem('cdb_state_v2'); }catch(e){}
+    let readable = false;
+    try{ readable = !!(raw && JSON.parse(raw).tabs); }catch(e){}
+    if((!readable || bkLoadFailed) && list.length && Object.keys(state.tabs||{}).length===0){
+      const s = list[0];
+      if(confirm('Les données de cet appareil sont introuvables.\n\nUne copie automatique du '+bkDate(s.ts)+' ('+s.students+' élève(s)) existe. La restaurer ?')) bkApply(s.json);
+    } else {
+      await bkSnapshot('ouverture de l\'application');
+    }
+  }catch(e){ console.warn('backup startup failed', e); }
+  bkUpdateReminder();
+}
+document.addEventListener('visibilitychange', ()=>{
+  if(document.visibilityState==='hidden'){ if(bkDirty) bkSnapshot('fermeture de l\'application'); }
+  else bkUpdateReminder();
+});
+
 function defaultState(){ return {tabs:{}, order:[]}; }
 
 function loadState(){
   try{
     const raw = localStorage.getItem('cdb_state_v2');
     if(raw) return JSON.parse(raw);
-  }catch(e){ console.warn('state load failed', e); }
+  }catch(e){ console.warn('state load failed', e); bkLoadFailed = true; try{ localStorage.setItem('cdb_state_v2_corrupt', localStorage.getItem('cdb_state_v2')); }catch(_){} }
   return defaultState();
 }
 function saveState(){
   state.updatedAt = Date.now();
-  try{ localStorage.setItem('cdb_state_v2', JSON.stringify(state)); }catch(e){ console.warn('save failed', e); }
+  bkWrite();
   if(typeof scheduleSyncPush==='function') scheduleSyncPush();
 }
 function saveStateLocalOnly(){
-  try{ localStorage.setItem('cdb_state_v2', JSON.stringify(state)); }catch(e){ console.warn('save failed', e); }
+  bkWrite();
 }
 function snapshotLocalBeforeOverwrite(){
   try{
     const current = localStorage.getItem('cdb_state_v2');
-    if(current) localStorage.setItem('cdb_state_v2_prev', current);
+    if(current){ bkSnapshot('avant synchro', current); localStorage.setItem('cdb_state_v2_prev', current); }
   }catch(e){}
 }
 function undoLastSyncOverwrite(){
@@ -1768,6 +1917,8 @@ function exportBackup(){
   a.href = URL.createObjectURL(blob);
   a.download = 'carnetdebord_sauvegarde_'+todayISO()+'.json';
   document.body.appendChild(a); a.click(); a.remove();
+  try{ localStorage.setItem(BK_EXPORT_KEY, String(Date.now())); }catch(e){}
+  bkUpdateReminder();
 }
 function safeSheetName(name){
   return String(name).replace(/[:\\/?*\[\]]/g,' ').trim().slice(0,31) || 'Feuille';
@@ -1888,6 +2039,7 @@ function restoreBackup(ev){
       const data = JSON.parse(reader.result);
       if(!data.tabs || !data.order){ alert('Fichier invalide.'); return; }
       if(!confirm('Remplacer toutes les données actuelles par cette sauvegarde ?')) return;
+      bkSnapshot('avant restauration d\'un fichier');
       state = data;
       saveState();
       nav = {tabId:null, section:'eleves', activity:null, evalCat:null, echSub:'theorie', seanceSel:{}};
@@ -1900,6 +2052,7 @@ function restoreBackup(ev){
 function resetAll(){
   const code = prompt('Pour tout réinitialiser, tapez SUPPRIMER :');
   if(code==='SUPPRIMER'){
+    bkSnapshot('avant réinitialisation');
     state = defaultState();
     saveState();
     nav = {tabId:null, section:'eleves', activity:null, evalCat:null, echSub:'theorie', seanceSel:{}};
@@ -4138,9 +4291,7 @@ if('serviceWorker' in navigator){
     setTimeout(()=>{ hide(); busy=false; }, 1400);
   }, {passive:true});
 })();
-if(navigator.storage && navigator.storage.persist){
-  navigator.storage.persist().catch(()=>{});
-}
+bkStartup();
 </script>
 </body>
 </html>
