@@ -444,7 +444,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-16-01';
+const BUILD_TAG = '2026-12-16-02';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -3245,6 +3245,91 @@ function cycleNatationSkillGrade(tabId, activityLabel, skillId, studentId){
   se.marks[studentId] = LEVEL_CYCLE[(idx+1)%LEVEL_CYCLE.length];
   saveState(); renderApp();
 }
+/* ---- Éval finale : Capacités, Perf, Rôles sociaux et Projet collectif = une compétence par colonne.
+   Les données restent dans leurs évaluations d'origine (critères, dates, notes, Récap inchangés). ---- */
+const EVAL_FINALE_KEYS = ['capacites','performance','rolesSociaux'];
+function isProjetCollectif(c){ return c.id===VOLLEY_3E_PROJET_COLLECTIF_EVAL.id || normalize(c.title)==='projet collectif'; }
+function evalFinaleCompetences(ev){
+  const labels = {capacites:'Capacités', performance:'Performance', rolesSociaux:'Rôles sociaux'};
+  const list = EVAL_FINALE_KEYS.filter(k=>ev[k]).map(k=>({key:k, label:labels[k], obj:ev[k], color:EVAL_CAT_COLOR[k]}));
+  (ev.custom||[]).forEach(c=>{ if(isProjetCollectif(c)) list.push({key:c.id, label:c.title, obj:c, color:'#7c3aed'}); });
+  return list;
+}
+// Une note finale forcée, ou plusieurs évaluations datées : on agit sur la note finale. Sinon sur l'unique évaluation.
+function finaleUsesOverride(obj, studentId){ return !!(obj.finalOverride||{})[studentId] || obj.seances.length>1; }
+function finaleValue(obj, studentId){
+  const override = (obj.finalOverride||{})[studentId];
+  if(override) return override;
+  if(obj.seances.length===1) return obj.seances[0].marks[studentId] || '';
+  return levelAverage(obj.seances.map(se=>se.marks[studentId]));
+}
+function finaleWrite(tabId, activityLabel, key, studentId, change){
+  const obj = findSimpleEval(findActivity(tabId, activityLabel), key);
+  const next = change(finaleValue(obj, studentId));
+  if(next===null) return;
+  if(finaleUsesOverride(obj, studentId)){
+    if(!obj.finalOverride) obj.finalOverride = {};
+    if(next) obj.finalOverride[studentId] = next; else delete obj.finalOverride[studentId];
+  } else {
+    if(!obj.seances.length) obj.seances.push({id:uid(), date:todayISO(), marks:{}, title:'', notes:{}});
+    obj.seances[0].marks[studentId] = next;
+  }
+  saveState(); renderApp();
+}
+function cycleEvalFinale(tabId, activityLabel, key, studentId){
+  finaleWrite(tabId, activityLabel, key, studentId, cur=>LEVEL_CYCLE[(LEVEL_CYCLE.indexOf(cur.replace(/[+-]$/,''))+1)%LEVEL_CYCLE.length]);
+}
+function nuanceEvalFinale(tabId, activityLabel, key, studentId, delta){
+  finaleWrite(tabId, activityLabel, key, studentId, cur=>{
+    const base = cur.replace(/[+-]$/,'');
+    if(!base) return null;
+    const suffix = cur.slice(base.length);
+    return base + (delta>0 ? (suffix==='+'?'':'+') : (suffix==='-'?'':'-'));
+  });
+}
+function renderEvalFinale(tab, act, activityLabel){
+  const students = sortedStudents(tab.students);
+  const comps = evalFinaleCompetences(act.evaluations);
+  const color = '#4f46e5';
+  const open = comps.find(c=>c.key===nav.finaleCrit);
+  const args = `'${tab.id}','${escapeAct(activityLabel)}'`;
+  let html = `<div style="background:${lightTint(color)};border-radius:16px;padding:4px;">
+  <div class="card" style="background:transparent;box-shadow:none;--accentbar:linear-gradient(90deg,${color},${shadeColor(color,-24)});">
+    <div class="toolbar"><h2 style="margin:0;flex:1;">Éval finale — ${escapeHtml(tab.name)}</h2></div>
+    ${open ? `<div class="legend" style="border-left-color:${open.color};">
+        <b>${escapeHtml(open.label)} — critères</b>
+        ${renderCriteriaChips(tab.id, activityLabel, open.key, open.obj.criteria, true)}
+        <button class="btn ghost small" onclick="setNav({evalCat:'${open.key}'})">Voir les évaluations datées (${open.obj.seances.length})</button>
+      </div>`
+      : `<p class="legend" style="border-left-color:${color};">Touchez le nom d'une compétence pour afficher ses critères.</p>`}
+    <div class="table-scroll"><table class="data"${rowFitStyle(students.length)}><thead><tr><th class="num" style="background:${color}">N°</th><th class="name" style="background:${color}">Élève</th>`;
+  comps.forEach(c=>{
+    const se = c.obj.seances.length===1 ? c.obj.seances[0] : null;
+    html += `<th style="background:${c.color}${open===c?';outline:3px solid #fbbf24;outline-offset:-3px':''}">
+      <div style="font-weight:800;cursor:pointer;" title="Afficher les critères" onclick="setNav({finaleCrit:${open===c?'null':`'${c.key}'`}})">${escapeHtml(c.label)} ${open===c?'▴':'▾'}</div>
+      ${se?`<input type="date" value="${se.date}" style="width:100px;border:none;background:transparent;color:#fff;font-weight:700;" onchange="updateSimpleDate(${args},'${c.key}','${se.id}',this.value);renderApp()">`:''}
+    </th>`;
+  });
+  html += `</tr></thead><tbody>`;
+  students.forEach((s,idx)=>{
+    const show3e = tab.niveau==='3';
+    html += `<tr><td class="num">${idx+1}</td><td class="${nameCellClass(idx)}">${escapeHtml(s.nomPrenom)}</td>`;
+    comps.forEach(c=>{
+      const se = c.obj.seances.length===1 ? c.obj.seances[0] : null;
+      const presence = se ? presenceForDate(act, se.date, s.id) : null;
+      if(presenceBlocksGrading(presence, c.key)){ html += `<td>${renderAttendanceOverride(presence)}</td>`; return; }
+      const val = finaleValue(c.obj, s.id);
+      const col = val ? LEVEL_COLOR[val.replace(/[+-]$/,'')] : {bg:'#f1f5f9',fg:'#64748b'};
+      const num = show3e ? numericFinalGrade(c.obj, s.id) : '';
+      const hasNum = num!=='';
+      const call = `${args},'${c.key}','${s.id}'`;
+      html += `<td><div class="appel-cell">${show3e?`<button class="nuance-btn" title="Moins" onclick="nuanceEvalFinale(${call},-1)">−</button>`:''}<span class="cell-click" style="background:${col.bg};color:${col.fg}" onclick="cycleEvalFinale(${call})">${val||'·'}</span>${show3e?`<button class="nuance-btn" title="Plus" onclick="nuanceEvalFinale(${call},1)">+</button><button class="add-mini${hasNum?' has-note':''}" data-note-id="${escapeHtml(c.key)}__${escapeHtml(s.id)}" style="${hasNum?'width:auto;min-width:20px;border-radius:9px;padding:0 4px;font-size:.68rem;':''}" title="Note chiffrée" onclick="setNumericFinalOverridePopup(${call},this)">${hasNum?escapeHtml(String(num)):'N'}</button>`:''}</div></td>`;
+    });
+    html += `</tr>`;
+  });
+  if(!students.length) html += `<tr><td class="empty" colspan="99">Aucun élève.</td></tr>`;
+  return html + `</tbody></table></div></div></div>`;
+}
 function renderEvaluations(tab, act, activityLabel){
   if(isNatationJourTab(tab)) return renderNatationEvaluations(tab, act, activityLabel);
   const ev = act.evaluations;
@@ -3255,11 +3340,17 @@ function renderEvaluations(tab, act, activityLabel){
   if(!nav.evalCat || (hideEchauffement && nav.evalCat==='echauffement')) nav.evalCat = hideEchauffement ? 'attitude' : 'echauffement';
   let tabsHtml = `<div class="tabbar sub3">`;
   cats.forEach(c=>{
+    if(EVAL_FINALE_KEYS.includes(c.key)) return;
     if(c.key==='echauffement' && hideEchauffement) return;
     const label = (c.key==='echauffement' && tab.niveau!=='6') ? 'Échauffement pratique' : c.label;
     tabsHtml += `<button class="${nav.evalCat===c.key?'active':''}" style="--cat:${EVAL_CAT_COLOR[c.key]}" onclick="setNav({evalCat:'${c.key}'})">${escapeHtml(label)}</button>`;
   });
+  const finale = taekwondo ? [] : evalFinaleCompetences(ev);
+  const inFinale = nav.evalCat==='evalFinale' || finale.some(c=>c.key===nav.evalCat);
+  if(finale.length) tabsHtml += `<button class="${inFinale?'active':''}" style="--cat:#4f46e5" onclick="setNav({evalCat:'evalFinale'})">🎯 Éval finale</button>`;
+  const backBtn = finale.some(c=>c.key===nav.evalCat) ? `<button class="btn ghost small" onclick="setNav({evalCat:'evalFinale'})">← Éval finale</button>` : '';
   ev.custom.forEach((c,i)=>{
+    if(isProjetCollectif(c)) return;
     const color = CUSTOM_EVAL_COLORS[i % CUSTOM_EVAL_COLORS.length];
     tabsHtml += `<button class="${nav.evalCat===c.id?'active':''}" style="--cat:${color}" onclick="setNav({evalCat:'${c.id}'})">${escapeHtml(c.title)}</button>`;
   });
@@ -3268,7 +3359,9 @@ function renderEvaluations(tab, act, activityLabel){
   tabsHtml += `</div>`;
 
   let body = '';
-  if(nav.evalCat==='echauffement'){
+  if(nav.evalCat==='evalFinale' && finale.length){
+    body = renderEvalFinale(tab, act, activityLabel);
+  } else if(nav.evalCat==='echauffement'){
     body = renderEchauffement(tab, act, activityLabel);
   } else if(nav.evalCat==='attitude'){
     const legend = 'Critères observés (informatifs, une seule note par séance) : '+ev.attitude.criteria.map(escapeHtml).join(', ');
@@ -3277,11 +3370,11 @@ function renderEvaluations(tab, act, activityLabel){
     const legend = 'TB = persévérant · S = Réglo · F = amuseur / minimaliste · I = fainéant';
     body = renderSimpleEval(tab, act, activityLabel, 'implication', ev.implication, 'Implication — '+tab.name, legend, EVAL_CAT_COLOR.implication);
   } else if(nav.evalCat==='capacites'){
-    body = renderSimpleEval(tab, act, activityLabel, 'capacites', ev.capacites, 'Capacités — '+tab.name, 'Critères informatifs (un simple repère, pas de note par critère) :', EVAL_CAT_COLOR.capacites, true);
+    body = renderSimpleEval(tab, act, activityLabel, 'capacites', ev.capacites, 'Capacités — '+tab.name, 'Critères informatifs (un simple repère, pas de note par critère) :', EVAL_CAT_COLOR.capacites, true, backBtn);
   } else if(nav.evalCat==='performance'){
-    body = renderSimpleEval(tab, act, activityLabel, 'performance', ev.performance, 'Performance — '+tab.name, 'Critères informatifs (un simple repère, pas de note par critère) :', EVAL_CAT_COLOR.performance, true);
+    body = renderSimpleEval(tab, act, activityLabel, 'performance', ev.performance, 'Performance — '+tab.name, 'Critères informatifs (un simple repère, pas de note par critère) :', EVAL_CAT_COLOR.performance, true, backBtn);
   } else if(nav.evalCat==='rolesSociaux'){
-    body = renderSimpleEval(tab, act, activityLabel, 'rolesSociaux', ev.rolesSociaux, 'Rôles sociaux — '+tab.name, 'Critères informatifs (un simple repère, pas de note par critère) :', EVAL_CAT_COLOR.rolesSociaux, true);
+    body = renderSimpleEval(tab, act, activityLabel, 'rolesSociaux', ev.rolesSociaux, 'Rôles sociaux — '+tab.name, 'Critères informatifs (un simple repère, pas de note par critère) :', EVAL_CAT_COLOR.rolesSociaux, true, backBtn);
   } else if(nav.evalCat==='recap'){
     body = renderRecap(tab, act, activityLabel);
   } else {
@@ -3289,7 +3382,7 @@ function renderEvaluations(tab, act, activityLabel){
     const custom = customIdx>=0 ? ev.custom[customIdx] : null;
     if(custom){
       const color = CUSTOM_EVAL_COLORS[customIdx % CUSTOM_EVAL_COLORS.length];
-      body = renderSimpleEval(tab, act, activityLabel, nav.evalCat, custom, custom.title+' — '+tab.name, 'Critères informatifs (un simple repère, pas de note par critère) :', color, true);
+      body = renderSimpleEval(tab, act, activityLabel, nav.evalCat, custom, custom.title+' — '+tab.name, 'Critères informatifs (un simple repère, pas de note par critère) :', color, true, backBtn);
     }
   }
   return tabsHtml + body;

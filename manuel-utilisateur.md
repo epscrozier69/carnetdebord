@@ -225,3 +225,11 @@ Toute modification apportée au fichier `carnetdebord.html` (ou à `sw.js`) sur 
 - **Rappel de sauvegarde en fichier** : le bouton orange **« ⚠️ Sauvegarde à faire »** apparaît si aucun fichier n'a été exporté depuis 7 jours. Le fichier va dans le dossier Téléchargements.
 - **Alerte d'enregistrement** : un message s'affiche si la tablette n'arrive pas à enregistrer une modification.
 - **Limite** : « Effacer les données de navigation » (ou désinstaller le navigateur) supprime aussi les copies automatiques. Seuls le fichier exporté et la synchronisation y résistent.
+
+## Onglet « 🎯 Éval finale »
+
+- Il regroupe **Capacités, Performance, Rôles sociaux et Projet collectif** : une colonne par compétence, une ligne par élève.
+- Toucher une note pour la changer (TB → S → F → I → vide). En 3ème : « − » / « + » pour nuancer, « N » pour une note chiffrée.
+- Toucher le **nom d'une compétence** pour afficher ses critères au-dessus du tableau (modifiables) ; toucher à nouveau pour les masquer.
+- **« Voir les évaluations datées »** ouvre le détail de la compétence (plusieurs dates, coller un tableau) ; « ← Éval finale » pour revenir.
+- Si une compétence a plusieurs évaluations datées, la colonne affiche la moyenne ; la toucher force la note finale.
