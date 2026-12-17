@@ -239,3 +239,5 @@ Toute modification apportée au fichier `carnetdebord.html` (ou à `sw.js`) sur 
 - Une colonne **Classe** est affichée à droite du nom de l'élève (appel, évaluations, récap).
 - Toucher le titre de colonne **« Classe ▾ »** pour choisir une ou plusieurs classes ; **« Toutes »** réaffiche tout le groupe. Le choix est mémorisé sur l'appareil.
 - Le filtre ne supprime rien et les exports contiennent toujours tout le groupe.
+
+**Récap natation** : les compétences (capacités/performance) viennent en premier sur fond bleu très clair, puis l'implication (orange pâle), puis l'attitude (vert très pâle).

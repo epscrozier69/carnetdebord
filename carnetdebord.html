@@ -444,7 +444,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-17-02';
+const BUILD_TAG = '2026-12-17-03';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -4073,13 +4073,10 @@ function simpleFinalGrade(evalObj, studentId){
 function recapColumns(tab, act){
   const ev = act.evaluations;
   if(isNatationJourTab(tab)){
-    const cols = [
-      {label:'Attitude', color:EVAL_CAT_COLOR.attitude, get:(s)=> simpleFinalGrade(ev.attitude, s.id)},
-      {label:'Implication', color:EVAL_CAT_COLOR.implication, get:(s)=> simpleFinalGrade(ev.implication, s.id)}
-    ];
-    ev.custom.forEach((c,i)=>{
-      cols.push({label:c.title, color:CUSTOM_EVAL_COLORS[i % CUSTOM_EVAL_COLORS.length], get:(s)=> simpleFinalGrade(c, s.id)});
-    });
+    // Ordre demandé : capacités/performance, puis implication, puis attitude, chacun sur son fond pâle.
+    const cols = ev.custom.map((c,i)=>({label:c.title, color:CUSTOM_EVAL_COLORS[i % CUSTOM_EVAL_COLORS.length], bg:'#e3f2fd', get:(s)=> simpleFinalGrade(c, s.id)}));
+    cols.push({label:'Implication', color:EVAL_CAT_COLOR.implication, bg:'#ffe8d1', get:(s)=> simpleFinalGrade(ev.implication, s.id)});
+    cols.push({label:'Attitude', color:EVAL_CAT_COLOR.attitude, bg:'#e6f6e6', get:(s)=> simpleFinalGrade(ev.attitude, s.id)});
     return cols;
   }
   const cols = [
@@ -4117,9 +4114,10 @@ function renderRecap(tab, act, activityLabel){
     html += `<tr><td class="num">${idx+1}</td><td class="${nameCellClass(idx)}">${escapeHtml(s.nomPrenom)}</td>${classeTd(tab,s)}`;
     cols.forEach(c=>{
       const v = c.get(s);
-      if(!v){ html += `<td>·</td>`; return; }
+      const tint = c.bg ? ` style="background:${c.bg}"` : '';
+      if(!v){ html += `<td${tint}>·</td>`; return; }
       const lc = LEVEL_COLOR[v];
-      html += `<td><span class="recap-level" style="background:${lc.bg};color:${lc.fg}">${v}</span></td>`;
+      html += `<td${tint}><span class="recap-level" style="background:${lc.bg};color:${lc.fg}">${v}</span></td>`;
     });
     html += `</tr>`;
   });
