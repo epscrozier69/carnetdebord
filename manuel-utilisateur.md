@@ -257,3 +257,7 @@ Le **Récap** n'affiche que les évaluations saisies pour au moins un élève af
 **Tablette, groupes de natation** : les titres de compétences s'écrivent sur plusieurs lignes et les colonnes sont étroites pour en voir davantage.
 
 **Récap en 3e** : chaque case affiche la compétence et la note /20 (✎ sur fond jaune si vous l'avez modifiée). Ordre : capacités, performance, implication, projet collectif, attitude, rôles sociaux, échauffement pratique (fond violet clair).
+
+**Exports (3e)** : dans Excel, chaque compétence du récap a une colonne « /20 » ; dans le PDF, la note suit la compétence (surlignée avec ✎ si vous l'avez modifiée).
+
+Le **projet collectif** a son propre fond orange pêche, distinct de l'orange pâle de l'implication.

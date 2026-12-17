@@ -450,7 +450,7 @@ table.data th.natskill-th{min-width:150px;}
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-17-11';
+const BUILD_TAG = '2026-12-17-12';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -2020,8 +2020,8 @@ function exportClassExcel(tabId){
 
     if(act.evaluations){
       const cols = recapColumns(tab, act);
-      const recapRows = [['Élève', ...cols.map(c=>c.label)]];
-      students.forEach(s=> recapRows.push([s.nomPrenom, ...cols.map(c=>c.get(s)||'')]));
+      const recapRows = [['Élève', ...cols.flatMap(c=> recapHasNote(tab,c) ? [c.label, c.label+' /20'] : [c.label])]];
+      students.forEach(s=> recapRows.push([s.nomPrenom, ...cols.flatMap(c=> recapHasNote(tab,c) ? [c.get(s)||'', noteNumber(recapNote(tab,c,s).num)] : [c.get(s)||''])]));
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(recapRows), safeSheetName(actName+' Récap'));
     }
   });
@@ -2039,6 +2039,7 @@ function exportClassPDF(tabId){
     table{border-collapse:collapse;width:100%;margin-bottom:10px;}
     th,td{border:1px solid #999;padding:3px 5px;text-align:center;}
     th{background:#eee;}
+    b.modif{background:#fde047;border:1px solid #b45309;border-radius:4px;padding:0 3px;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
     td.name,th.name{text-align:left;white-space:nowrap;}
     @media print{ table{page-break-inside:auto;} tr{page-break-inside:avoid;} }
   </style></head><body>
@@ -2075,7 +2076,7 @@ function exportClassPDF(tabId){
       const cols = recapColumns(tab, act);
       html += `<h2>${escapeHtml(actName)} — Récapitulatif des évaluations</h2><table><thead><tr><th class="name">Élève</th>${cols.map(c=>`<th>${escapeHtml(c.label)}</th>`).join('')}</tr></thead><tbody>`;
       students.forEach(s=>{
-        html += `<tr><td class="name">${escapeHtml(s.nomPrenom)}</td>${cols.map(c=>`<td>${escapeHtml(c.get(s)||'')}</td>`).join('')}</tr>`;
+        html += `<tr><td class="name">${escapeHtml(s.nomPrenom)}</td>${cols.map(c=>{ const {num, modified} = recapNote(tab,c,s); const note = num==='' ? '' : ` <b${modified?' class="modif"':''}>${modified?'✎ ':''}${escapeHtml(String(num))}</b>`; return `<td style="white-space:nowrap;">${escapeHtml(c.get(s)||'')}${note}</td>`; }).join('')}</tr>`;
       });
       html += `</tbody></table>`;
     }
@@ -3376,14 +3377,14 @@ function renderEvalFinale(tab, act, activityLabel){
     comps.forEach(c=>{
       const se = c.obj.seances.length===1 ? c.obj.seances[0] : null;
       const presence = se ? presenceForDate(act, se.date, s.id) : null;
-      if(presenceBlocksGrading(presence, c.key)){ html += `<td${tintAttr(TINT_PERF)}>${renderAttendanceOverride(presence)}</td>`; return; }
+      if(presenceBlocksGrading(presence, c.key)){ html += `<td${tintAttr(c.key.startsWith('custom_')?TINT_PROJET:TINT_PERF)}>${renderAttendanceOverride(presence)}</td>`; return; }
       const val = finaleValue(c.obj, s.id);
       const col = val ? LEVEL_COLOR[val.replace(/[+-]$/,'')] : {bg:'#f1f5f9',fg:'#64748b'};
       const num = show3e ? numericFinalGrade(c.obj, s.id) : '';
       const hasNum = num!=='';
       const modified = show3e && numericIsModified(c.obj, s.id);
       const call = `${args},'${c.key}','${s.id}'`;
-      html += `<td${tintAttr(TINT_PERF)}><div class="appel-cell">${show3e?`<button class="nuance-btn" title="Moins" onclick="nuanceEvalFinale(${call},-1)">−</button>`:''}<span class="cell-click" style="background:${col.bg};color:${col.fg}" onclick="cycleEvalFinale(${call})">${val||'·'}</span>${show3e?`<button class="nuance-btn" title="Plus" onclick="nuanceEvalFinale(${call},1)">+</button><button class="add-mini${hasNum?' has-note':''}" data-note-id="${escapeHtml(c.key)}__${escapeHtml(s.id)}" style="${hasNum?'width:auto;min-width:20px;border-radius:9px;padding:0 4px;font-size:.68rem;':''}${modified?MODIFIED_NOTE_STYLE:''}" title="${modified?'Note modifiée — proposée : '+numericFinalAuto(c.obj, s.id):'Note /20 proposée — toucher pour la modifier'}" onclick="setNumericFinalOverridePopup(${call},this)">${modified?'✎':''}${hasNum?escapeHtml(String(num)):'N'}</button>`:''}</div></td>`;
+      html += `<td${tintAttr(c.key.startsWith('custom_')?TINT_PROJET:TINT_PERF)}><div class="appel-cell">${show3e?`<button class="nuance-btn" title="Moins" onclick="nuanceEvalFinale(${call},-1)">−</button>`:''}<span class="cell-click" style="background:${col.bg};color:${col.fg}" onclick="cycleEvalFinale(${call})">${val||'·'}</span>${show3e?`<button class="nuance-btn" title="Plus" onclick="nuanceEvalFinale(${call},1)">+</button><button class="add-mini${hasNum?' has-note':''}" data-note-id="${escapeHtml(c.key)}__${escapeHtml(s.id)}" style="${hasNum?'width:auto;min-width:20px;border-radius:9px;padding:0 4px;font-size:.68rem;':''}${modified?MODIFIED_NOTE_STYLE:''}" title="${modified?'Note modifiée — proposée : '+numericFinalAuto(c.obj, s.id):'Note /20 proposée — toucher pour la modifier'}" onclick="setNumericFinalOverridePopup(${call},this)">${modified?'✎':''}${hasNum?escapeHtml(String(num)):'N'}</button>`:''}</div></td>`;
     });
     html += `</tr>`;
   });
@@ -3848,7 +3849,7 @@ function toggleCriteriaLegend(key){
 function renderSimpleEval(tab, act, activityLabel, key, evalObj, title, legendHtml, catColor, allowCriteriaEdit, extraToolbarHtml){
   const students = shownStudents(tab);
   const isCustom = key.startsWith('custom_');
-  const tint = CAT_TINT[key] || (isCustom && (isNatationJourTab(tab) || isProjetCollectif(evalObj)) ? TINT_PERF : '');
+  const tint = CAT_TINT[key] || (!isCustom ? '' : isNatationJourTab(tab) ? TINT_PERF : isProjetCollectif(evalObj) ? TINT_PROJET : '');
   const taekwondo = isTaekwondoTab(tab);
   const showNumNote3e = tab.niveau==='3';
   const hasAny3e = showNumNote3e || taekwondo;
@@ -4092,6 +4093,7 @@ function simpleFinalGrade(evalObj, studentId){
 }
 // Fonds pâles communs à tous les tableaux : bleu = capacités/perf (et le reste de l'Éval finale), orange = implication, vert = attitude.
 const TINT_PERF = '#e3f2fd';
+const TINT_PROJET = '#ffd9c2'; // orange pêche, distinct de l'implication
 const CAT_TINT = {echauffementPratique:'#ede4fb', capacites:TINT_PERF, performance:TINT_PERF, rolesSociaux:TINT_PERF, implication:'#ffe8d1', attitude:'#e6f6e6'};
 function tintAttr(color){ return color ? ` style="background:${color}"` : ''; }
 function recapColumns(tab, act){
@@ -4121,13 +4123,21 @@ function recapColumns(tab, act){
     }});
   }
   ev.custom.forEach((c,i)=>{
-    cols.push({label:c.title, obj:c, projet:isProjetCollectif(c), color:CUSTOM_EVAL_COLORS[i % CUSTOM_EVAL_COLORS.length], bg:isProjetCollectif(c)?TINT_PERF:'', get:(s)=> simpleFinalGrade(c, s.id)});
+    cols.push({label:c.title, obj:c, projet:isProjetCollectif(c), color:CUSTOM_EVAL_COLORS[i % CUSTOM_EVAL_COLORS.length], bg:isProjetCollectif(c)?TINT_PROJET:'', get:(s)=> simpleFinalGrade(c, s.id)});
   });
   // Le projet collectif se place juste après l'implication.
   const pc = cols.findIndex(c=>c.projet);
   if(pc>=0){ const [col] = cols.splice(pc,1); cols.splice(cols.findIndex(c=>c.label==='Implication')+1, 0, col); }
   return cols;
 }
+// Note /20 d'une case du Récap (3e) : utilisée à l'écran et dans les exports.
+function recapHasNote(tab, c){ return !!c.obj && (tab.niveau==='3' || isTaekwondoTab(tab)); }
+function recapNote(tab, c, s){
+  const concerned = recapHasNote(tab, c) && (tab.niveau==='3' || studentIsNiveau3(s));
+  const num = concerned ? numericFinalGrade(c.obj, s.id) : '';
+  return {num, modified: num!=='' && numericIsModified(c.obj, s.id)};
+}
+function noteNumber(num){ const n = parseFloat(String(num).replace(',','.')); return isNaN(n) ? num : n; }
 function renderRecap(tab, act, activityLabel){
   const students = shownStudents(tab);
   // Seules les évaluations déjà saisies (pour au moins un élève affiché) ont une colonne.
@@ -4144,9 +4154,7 @@ function renderRecap(tab, act, activityLabel){
       const v = c.get(s);
       const tint = c.bg ? ` style="background:${c.bg}"` : '';
       // 3e : note /20 (proposée ou modifiée) à côté de la compétence.
-      const with20 = c.obj && (tab.niveau==='3' || (isTaekwondoTab(tab) && studentIsNiveau3(s)));
-      const num = with20 ? numericFinalGrade(c.obj, s.id) : '';
-      const modified = num!=='' && numericIsModified(c.obj, s.id);
+      const {num, modified} = recapNote(tab, c, s);
       const note = num==='' ? '' : ` <span title="${modified?'Note modifiée':'Note /20'}" style="font-weight:800;font-size:.95em;${modified?MODIFIED_NOTE_STYLE:''}">${modified?'✎ ':''}${escapeHtml(String(num))}</span>`;
       if(!v){ html += `<td${tint}>${note||'·'}</td>`; return; }
       const lc = LEVEL_COLOR[v];
