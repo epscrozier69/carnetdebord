@@ -247,3 +247,5 @@ Le **Récap** n'affiche que les évaluations saisies pour au moins un élève af
 **Couleurs de fond communes** à tous les tableaux d'évaluation et récaps : bleu très clair = capacités/performance (et Éval finale), orange pâle = implication, vert très pâle = attitude.
 
 **Note /20 proposée (3e)** : calculée automatiquement à partir des lettres. Touchez-la pour la modifier : elle passe sur fond jaune avec ✎ (note proposée barrée à côté). Videz la saisie pour revenir à la proposition.
+
+**Sur ordinateur**, les tableaux gardent une taille de lecture confortable : pour une classe chargée, faites défiler. Sur tablette, ils continuent de se resserrer pour tenir à l'écran.
