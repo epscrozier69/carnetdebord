@@ -19,3 +19,9 @@
 - Proposée = moyenne (arrondie au dixième) des évaluations : note chiffrée « N » si saisie, sinon conversion de la lettre ; dispenses et absences sans note ignorées.
 - Une compétence finale forcée sert de base à la proposition.
 - Une note saisie à la main reste prioritaire et est mise en évidence si elle diffère de la proposition.
+
+## Moyenne du récap (3e)
+
+- Moyenne élève = somme(note x coeff) / somme(coeff) sur les notes présentes ; coeff 4 : capacités, performance, échauffement pratique ; coeff 2 : autres compétences.
+- Moyenne classe par colonne et sur la colonne Moyenne, sur les élèves affichés (tous les élèves dans les exports).
+- Élève ou case sans note : ABS / DP / DISP selon les appels des jours d'évaluation.

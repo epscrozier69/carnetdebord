@@ -261,3 +261,5 @@ Le **Récap** n'affiche que les évaluations saisies pour au moins un élève af
 **Exports (3e)** : dans Excel, chaque compétence du récap a une colonne « /20 » ; dans le PDF, la note suit la compétence (surlignée avec ✎ si vous l'avez modifiée).
 
 Le **projet collectif** a son propre fond orange pêche, distinct de l'orange pâle de l'implication.
+
+**Récap 3e** : une colonne **Moyenne /20** (coefficient 4 : capacités, performance, échauffement pratique ; coefficient 2 : les autres ; seules les notes présentes comptent) et une ligne **Moyenne classe**. Sans note, la case indique ABS, DP ou DISP d'après l'appel. Ces informations figurent aussi dans les exports.

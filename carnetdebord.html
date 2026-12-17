@@ -450,7 +450,7 @@ table.data th.natskill-th{min-width:150px;}
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-17-12';
+const BUILD_TAG = '2026-12-17-13';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -2019,9 +2019,7 @@ function exportClassExcel(tabId){
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(appelRows), safeSheetName(actName+' Appel'));
 
     if(act.evaluations){
-      const cols = recapColumns(tab, act);
-      const recapRows = [['Élève', ...cols.flatMap(c=> recapHasNote(tab,c) ? [c.label, c.label+' /20'] : [c.label])]];
-      students.forEach(s=> recapRows.push([s.nomPrenom, ...cols.flatMap(c=> recapHasNote(tab,c) ? [c.get(s)||'', noteNumber(recapNote(tab,c,s).num)] : [c.get(s)||''])]));
+      const recapRows = recapSheet(tab, act, students);
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(recapRows), safeSheetName(actName+' Récap'));
     }
   });
@@ -2073,12 +2071,7 @@ function exportClassPDF(tabId){
     html += `</tbody></table>`;
 
     if(act.evaluations){
-      const cols = recapColumns(tab, act);
-      html += `<h2>${escapeHtml(actName)} — Récapitulatif des évaluations</h2><table><thead><tr><th class="name">Élève</th>${cols.map(c=>`<th>${escapeHtml(c.label)}</th>`).join('')}</tr></thead><tbody>`;
-      students.forEach(s=>{
-        html += `<tr><td class="name">${escapeHtml(s.nomPrenom)}</td>${cols.map(c=>{ const {num, modified} = recapNote(tab,c,s); const note = num==='' ? '' : ` <b${modified?' class="modif"':''}>${modified?'✎ ':''}${escapeHtml(String(num))}</b>`; return `<td style="white-space:nowrap;">${escapeHtml(c.get(s)||'')}${note}</td>`; }).join('')}</tr>`;
-      });
-      html += `</tbody></table>`;
+      html += `<h2>${escapeHtml(actName)} — Récapitulatif des évaluations</h2>` + recapPdfTable(tab, act, students);
     }
   });
   html += `</body></html>`;
@@ -4138,34 +4131,113 @@ function recapNote(tab, c, s){
   return {num, modified: num!=='' && numericIsModified(c.obj, s.id)};
 }
 function noteNumber(num){ const n = parseFloat(String(num).replace(',','.')); return isNaN(n) ? num : n; }
+// 3e : moyenne pondérée des notes /20 (coeff 4 : capacités, performance, échauffement pratique ; coeff 2 : le reste).
+function recapCoeff(act, c){
+  const ev = act.evaluations;
+  return [ev.capacites, ev.performance, ev.echauffementPratique].includes(c.obj) ? 4 : 2;
+}
+// Statut d'un élève sans note, d'après l'appel des jours d'évaluation (ABS, DP ou DISP).
+function recapStatus(act, objs, studentId, anyAppel){
+  const dates = [...new Set(objs.flatMap(o=>o ? o.seances.map(se=>se.date) : []))].sort();
+  let seen = dates.map(d=>presenceForDate(act, d, studentId)).filter(Boolean);
+  if(!seen.length && anyAppel) seen = [...act.appels].sort((a,b)=>a.date.localeCompare(b.date)).map(a=>(a.records[studentId]||{}).presence).filter(Boolean);
+  if(seen.some(p=>p==='P' || p==='RETARD')) return '';
+  const p = seen.filter(x=>x==='ABS' || x==='DP' || x==='DISP').pop();
+  return p ? (p==='ABS' ? 'ABS' : p) : '';
+}
+function mean(values){
+  const nums = values.map(v=>parseFloat(String(v).replace(',','.'))).filter(n=>!isNaN(n));
+  return nums.length ? Math.round(nums.reduce((a,b)=>a+b,0)/nums.length*10)/10 : '';
+}
+// Contenu du Récap, commun à l'écran et aux exports.
+function recapData(tab, act, students, cols){
+  const is3e = tab.niveau==='3';
+  const rows = students.map(s=>{
+    const cells = cols.map(c=>Object.assign({v:c.get(s)||'', status:''}, recapNote(tab, c, s)));
+    let status = '', avg = '';
+    if(is3e){
+      const empty = cells.every(x=>!x.v && x.num==='');
+      if(empty) status = recapStatus(act, cols.map(c=>c.obj), s.id, true);
+      cells.forEach((x,i)=>{ if(!x.v && x.num==='') x.status = empty ? status : recapStatus(act, [cols[i].obj], s.id); });
+      let sum = 0, weight = 0;
+      cells.forEach((x,i)=>{
+        const n = parseFloat(String(x.num).replace(',','.'));
+        if(!isNaN(n)){ const k = recapCoeff(act, cols[i]); sum += n*k; weight += k; }
+      });
+      if(weight) avg = Math.round(sum/weight*10)/10;
+    }
+    return {s, cells, avg, status};
+  });
+  return {is3e, rows, colAvg: cols.map((c,i)=>mean(rows.map(r=>r.cells[i].num))), classAvg: mean(rows.map(r=>r.avg))};
+}
+function recapShownColumns(tab, act, students){
+  return recapColumns(tab, act).filter(c=>students.some(s=>c.get(s) || recapNote(tab, c, s).num!==''));
+}
+function statusBadge(status){
+  const col = PRESENCE_COLOR[status];
+  return `<span class="badge" style="background:${col.bg};color:${col.fg}" title="${PRESENCE_TITLE[status]}">${status}</span>`;
+}
 function renderRecap(tab, act, activityLabel){
   const students = shownStudents(tab);
   // Seules les évaluations déjà saisies (pour au moins un élève affiché) ont une colonne.
-  const cols = recapColumns(tab, act).filter(c=>students.some(s=>c.get(s)));
+  const cols = recapShownColumns(tab, act, students);
+  const data = recapData(tab, act, students, cols);
   const recapColor = EVAL_CAT_COLOR.recap;
+  const avgBg = '#fef3c7';
   let html = `<div style="background:${lightTint(recapColor)};border-radius:16px;padding:4px;">
   <div class="card" style="background:transparent;box-shadow:none;--accentbar:linear-gradient(90deg,${recapColor},${shadeColor(recapColor,-24)});"><h2>Récapitulatif — ${escapeHtml(tab.name)} — ${escapeHtml(activityLabel)}</h2>
     <div class="table-scroll"><table class="data"${rowFitStyle(students.length)}><thead><tr><th class="num" style="background:${recapColor}">N°</th><th class="name" style="background:${recapColor}">Élève</th>${classeTh(tab,recapColor)}
     ${cols.map(c=>`<th${isNatationJourTab(tab)?' class="long-title"':''} style="background:linear-gradient(135deg, ${c.color}, ${shadeColor(c.color,-16)})">${escapeHtml(c.label)}</th>`).join('')}
+    ${data.is3e?'<th style="background:#b45309">Moyenne /20</th>':''}
     </tr></thead><tbody>`;
-  students.forEach((s,idx)=>{
+  data.rows.forEach(({s, cells, avg, status},idx)=>{
     html += `<tr><td class="num">${idx+1}</td><td class="${nameCellClass(idx)}">${escapeHtml(s.nomPrenom)}</td>${classeTd(tab,s)}`;
-    cols.forEach(c=>{
-      const v = c.get(s);
-      const tint = c.bg ? ` style="background:${c.bg}"` : '';
-      // 3e : note /20 (proposée ou modifiée) à côté de la compétence.
-      const {num, modified} = recapNote(tab, c, s);
-      const note = num==='' ? '' : ` <span title="${modified?'Note modifiée':'Note /20'}" style="font-weight:800;font-size:.95em;${modified?MODIFIED_NOTE_STYLE:''}">${modified?'✎ ':''}${escapeHtml(String(num))}</span>`;
-      if(!v){ html += `<td${tint}>${note||'·'}</td>`; return; }
-      const lc = LEVEL_COLOR[v];
-      html += `<td${tint?tint.slice(0,-1)+";white-space:nowrap;\"":""}><span class="recap-level" style="background:${lc.bg};color:${lc.fg}">${v}</span>${note}</td>`;
+    cells.forEach((x,i)=>{
+      const style = cols[i].bg ? ` style="background:${cols[i].bg};white-space:nowrap;"` : ' style="white-space:nowrap;"';
+      const note = x.num==='' ? '' : ` <span title="${x.modified?'Note modifiée':'Note /20'}" style="font-weight:800;font-size:.95em;${x.modified?MODIFIED_NOTE_STYLE:''}">${x.modified?'✎ ':''}${escapeHtml(String(x.num))}</span>`;
+      const lc = x.v ? LEVEL_COLOR[x.v.replace(/[+-]$/,'')] : null;
+      const level = lc ? `<span class="recap-level" style="background:${lc.bg};color:${lc.fg}">${x.v}</span>` : '';
+      html += `<td${style}>${level+note || (x.status ? statusBadge(x.status) : '·')}</td>`;
     });
+    if(data.is3e) html += `<td style="background:${avgBg};font-weight:900;">${avg!=='' ? avg : (status ? statusBadge(status) : '·')}</td>`;
     html += `</tr>`;
   });
   if(!students.length) html += `<tr><td class="empty" colspan="99">Aucun élève.</td></tr>`;
   else if(!cols.length) html += `<tr><td class="empty" colspan="99">Aucune évaluation saisie pour le moment.</td></tr>`;
-  html += `</tbody></table></div></div></div>`;
+  html += `</tbody>`;
+  if(data.is3e && cols.length){
+    const foot = v=>`<td style="background:${avgBg};font-weight:900;border-top:2px solid #b45309;">${v!==''?v:'·'}</td>`;
+    html += `<tfoot><tr>${foot('')}<td class="name" style="font-weight:900;background:${avgBg};border-top:2px solid #b45309;">Moyenne classe</td>${data.colAvg.map(foot).join('')}${foot(data.classAvg)}</tr></tfoot>`;
+  }
+  html += `</table></div></div></div>`;
   return html;
+}
+function recapSheet(tab, act, students){
+  const cols = recapColumns(tab, act);
+  const data = recapData(tab, act, students, cols);
+  const has = cols.map(c=>recapHasNote(tab, c));
+  const out = [['Élève', ...cols.flatMap((c,i)=> has[i] ? [c.label, c.label+' /20'] : [c.label]), ...(data.is3e?['Moyenne /20']:[])]];
+  data.rows.forEach(r=> out.push([r.s.nomPrenom,
+    ...r.cells.flatMap((x,i)=> has[i] ? [x.v||x.status, noteNumber(x.num)] : [x.v||x.status]),
+    ...(data.is3e?[r.avg!=='' ? r.avg : r.status]:[])]));
+  if(data.is3e) out.push(['Moyenne classe', ...data.colAvg.flatMap((v,i)=> has[i] ? ['', v] : [v]), data.classAvg]);
+  return out;
+}
+function recapPdfTable(tab, act, students){
+  const cols = recapColumns(tab, act);
+  const data = recapData(tab, act, students, cols);
+  let html = `<table><thead><tr><th class="name">Élève</th>${cols.map(c=>`<th>${escapeHtml(c.label)}</th>`).join('')}${data.is3e?'<th>Moyenne /20</th>':''}</tr></thead><tbody>`;
+  data.rows.forEach(r=>{
+    html += `<tr><td class="name">${escapeHtml(r.s.nomPrenom)}</td>`;
+    r.cells.forEach(x=>{
+      const note = x.num==='' ? '' : ` <b${x.modified?' class="modif"':''}>${x.modified?'✎ ':''}${escapeHtml(String(x.num))}</b>`;
+      html += `<td style="white-space:nowrap;">${escapeHtml(x.v||x.status)}${note}</td>`;
+    });
+    if(data.is3e) html += `<td><b>${r.avg!=='' ? r.avg : escapeHtml(r.status)}</b></td>`;
+    html += `</tr>`;
+  });
+  if(data.is3e) html += `<tr><td class="name"><b>Moyenne classe</b></td>${data.colAvg.map(v=>`<td><b>${v}</b></td>`).join('')}<td><b>${data.classAvg}</b></td></tr>`;
+  return html + `</tbody></table>`;
 }
 
 /* ============================= INIT ============================= */
