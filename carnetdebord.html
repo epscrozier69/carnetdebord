@@ -444,7 +444,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-17-08';
+const BUILD_TAG = '2026-12-17-09';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -4235,6 +4235,11 @@ function autoShrinkRows(el, boxHeight){
   if(!table) return;
   const rows = table.rows.length;
   if(!rows) return;
+  if(document.body.classList.contains('focus-list')){
+    const kept = rowStretchCache[nav.tabId];
+    if(kept){ table.style.setProperty('--row-extra-pad', kept.pad+'px'); table.style.setProperty('--row-extra-font', kept.font+'px'); }
+    return;
+  }
   const applyPad = (p)=>{
     table.style.setProperty('--row-extra-pad', p.toFixed(1)+'px');
     table.style.setProperty('--row-extra-font', (p*0.45).toFixed(1)+'px');
@@ -4435,7 +4440,7 @@ if('serviceWorker' in navigator){
     return false;
   }
   document.addEventListener('touchstart', e=>{
-    if(busy || e.touches.length!==1){ pulling=false; return; }
+    if(busy || e.touches.length!==1 || document.body.classList.contains('focus-list')){ pulling=false; return; }
     const t = e.target;
     if(t.closest && t.closest('input,textarea,select,.modal,[role=dialog]')){ pulling=false; return; }
     if(scrolledAncestor(t)){ pulling=false; return; }
@@ -4481,6 +4486,47 @@ if('serviceWorker' in navigator){
     }
     setTimeout(()=>{ hide(); busy=false; }, 1400);
   }, {passive:true});
+})();
+/* ---- Liste plein écran : défiler vers le bas masque en-tête, onglets et légende ;
+   remonter en haut de la liste (ou le bouton) les réaffiche. ---- */
+(function(){
+  const css = document.createElement('style');
+  css.textContent = 'body.focus-list header,body.focus-list #app .tabbar,body.focus-list #section-content .card > :not(.table-scroll){display:none !important;}'
+    + '#focusExit{display:none;position:fixed;right:14px;top:8px;z-index:200;border:none;border-radius:20px;padding:7px 14px;background:#4338ca;color:#fff;font-weight:800;box-shadow:0 3px 10px rgba(0,0,0,.3);cursor:pointer;}'
+    + 'body.focus-list #focusExit{display:block;}';
+  document.head.appendChild(css);
+  const btn = document.createElement('button');
+  btn.id = 'focusExit'; btn.textContent = '▾ Onglets';
+  document.body.appendChild(btn);
+  function setFocus(on){
+    if(document.body.classList.contains('focus-list')===on) return;
+    document.body.classList.toggle('focus-list', on);
+    fitTableScrolls('focus');
+  }
+  btn.addEventListener('click', ()=>setFocus(false));
+  const scrollerOf = t => t && t.closest ? t.closest('#section-content .table-scroll') : null;
+  const overflows = el => el.scrollHeight > el.clientHeight + 2;
+  function move(el, dy){ // dy > 0 : on descend dans la liste
+    if(!el) return;
+    if(dy>0 && overflows(el)) setFocus(true);
+    else if(dy<0 && el.scrollTop<=0) setFocus(false);
+  }
+  document.addEventListener('wheel', e=>{ if(!e.ctrlKey && Math.abs(e.deltaY)>Math.abs(e.deltaX)) move(scrollerOf(e.target), e.deltaY); }, {passive:true});
+  // Barre de défilement ou clavier
+  document.addEventListener('scroll', e=>{ const el = scrollerOf(e.target); if(el && el.scrollTop>30) setFocus(true); }, {passive:true, capture:true});
+  let y0 = null, x0 = 0, el0 = null, top0 = 0;
+  document.addEventListener('touchstart', e=>{ el0 = scrollerOf(e.target); if(!el0){ y0=null; return; } y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; top0 = el0.scrollTop; }, {passive:true});
+  document.addEventListener('touchend', e=>{
+    if(y0===null) return;
+    const dy = y0 - e.changedTouches[0].clientY, dx = x0 - e.changedTouches[0].clientX;
+    y0 = null;
+    if(Math.abs(dy)<50 || Math.abs(dx)>Math.abs(dy)) return;
+    if(dy<0 && top0>0) return;
+    move(el0, dy);
+  }, {passive:true});
+  // Écran sans tableau (accueil, barème…) : on réaffiche tout.
+  new MutationObserver(()=>{ if(!document.querySelector('#section-content .table-scroll')) setFocus(false); })
+    .observe(document.getElementById('app'), {childList:true, subtree:true});
 })();
 bkStartup();
 </script>

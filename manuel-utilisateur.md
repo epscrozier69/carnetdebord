@@ -251,3 +251,5 @@ Le **Récap** n'affiche que les évaluations saisies pour au moins un élève af
 **Sur ordinateur**, les tableaux gardent une taille de lecture confortable : pour une classe chargée, faites défiler. Sur tablette, ils continuent de se resserrer pour tenir à l'écran.
 
 **Défilement horizontal** : vous pouvez faire défiler au-delà de la fin du tableau, jusqu'à ne garder que les 2 dernières colonnes à côté des noms.
+
+**Liste plein écran** : faites défiler la liste vers le bas pour masquer l'en-tête, les onglets et la légende. Pour les réafficher, remontez en haut de la liste et continuez à remonter, ou touchez **« ▾ Onglets »**. Si le tableau tient déjà en entier à l'écran, rien ne change.
