@@ -255,3 +255,5 @@ Le **Récap** n'affiche que les évaluations saisies pour au moins un élève af
 **Liste plein écran** : faites défiler la liste vers le bas pour masquer l'en-tête, les onglets et la légende. Pour les réafficher, remontez en haut de la liste et continuez à remonter, ou touchez **« ▾ Onglets »**. Si le tableau tient déjà en entier à l'écran, rien ne change.
 
 **Tablette, groupes de natation** : les titres de compétences s'écrivent sur plusieurs lignes et les colonnes sont étroites pour en voir davantage.
+
+**Récap en 3e** : chaque case affiche la compétence et la note /20 (✎ sur fond jaune si vous l'avez modifiée). Ordre : capacités, performance, implication, projet collectif, attitude, rôles sociaux, échauffement pratique (fond violet clair).

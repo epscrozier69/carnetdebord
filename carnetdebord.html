@@ -450,7 +450,7 @@ table.data th.natskill-th{min-width:150px;}
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-17-10';
+const BUILD_TAG = '2026-12-17-11';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -4092,7 +4092,7 @@ function simpleFinalGrade(evalObj, studentId){
 }
 // Fonds pâles communs à tous les tableaux : bleu = capacités/perf (et le reste de l'Éval finale), orange = implication, vert = attitude.
 const TINT_PERF = '#e3f2fd';
-const CAT_TINT = {capacites:TINT_PERF, performance:TINT_PERF, rolesSociaux:TINT_PERF, implication:'#ffe8d1', attitude:'#e6f6e6'};
+const CAT_TINT = {echauffementPratique:'#ede4fb', capacites:TINT_PERF, performance:TINT_PERF, rolesSociaux:TINT_PERF, implication:'#ffe8d1', attitude:'#e6f6e6'};
 function tintAttr(color){ return color ? ` style="background:${color}"` : ''; }
 function recapColumns(tab, act){
   const ev = act.evaluations;
@@ -4104,12 +4104,12 @@ function recapColumns(tab, act){
     return cols;
   }
   const cols = [
-    {label:'Capacités', color:EVAL_CAT_COLOR.capacites, bg:CAT_TINT.capacites, get:(s)=> simpleFinalGrade(ev.capacites, s.id)},
-    {label:'Performance', color:EVAL_CAT_COLOR.performance, bg:CAT_TINT.performance, get:(s)=> simpleFinalGrade(ev.performance, s.id)},
-    {label:'Implication', color:EVAL_CAT_COLOR.implication, bg:CAT_TINT.implication, get:(s)=> simpleFinalGrade(ev.implication, s.id)},
-    {label:'Attitude', color:EVAL_CAT_COLOR.attitude, bg:CAT_TINT.attitude, get:(s)=> simpleFinalGrade(ev.attitude, s.id)},
-    {label:'Rôles sociaux', color:EVAL_CAT_COLOR.rolesSociaux, bg:CAT_TINT.rolesSociaux, get:(s)=> simpleFinalGrade(ev.rolesSociaux, s.id)},
-    {label:'Éch. pratique', color:'#7c3aed', get:(s)=> simpleFinalGrade(ev.echauffementPratique, s.id)}
+    {label:'Capacités', obj:ev.capacites, color:EVAL_CAT_COLOR.capacites, bg:CAT_TINT.capacites, get:(s)=> simpleFinalGrade(ev.capacites, s.id)},
+    {label:'Performance', obj:ev.performance, color:EVAL_CAT_COLOR.performance, bg:CAT_TINT.performance, get:(s)=> simpleFinalGrade(ev.performance, s.id)},
+    {label:'Implication', obj:ev.implication, color:EVAL_CAT_COLOR.implication, bg:CAT_TINT.implication, get:(s)=> simpleFinalGrade(ev.implication, s.id)},
+    {label:'Attitude', obj:ev.attitude, color:EVAL_CAT_COLOR.attitude, bg:CAT_TINT.attitude, get:(s)=> simpleFinalGrade(ev.attitude, s.id)},
+    {label:'Rôles sociaux', obj:ev.rolesSociaux, color:EVAL_CAT_COLOR.rolesSociaux, bg:CAT_TINT.rolesSociaux, get:(s)=> simpleFinalGrade(ev.rolesSociaux, s.id)},
+    {label:'Éch. pratique', obj:ev.echauffementPratique, bg:CAT_TINT.echauffementPratique, color:'#7c3aed', get:(s)=> simpleFinalGrade(ev.echauffementPratique, s.id)}
   ];
   if(tab.niveau==='6'){
     cols.push({label:'Éch. théorie', color:EVAL_CAT_COLOR.echauffement, get:(s)=>{
@@ -4121,8 +4121,11 @@ function recapColumns(tab, act){
     }});
   }
   ev.custom.forEach((c,i)=>{
-    cols.push({label:c.title, color:CUSTOM_EVAL_COLORS[i % CUSTOM_EVAL_COLORS.length], bg:isProjetCollectif(c)?TINT_PERF:'', get:(s)=> simpleFinalGrade(c, s.id)});
+    cols.push({label:c.title, obj:c, projet:isProjetCollectif(c), color:CUSTOM_EVAL_COLORS[i % CUSTOM_EVAL_COLORS.length], bg:isProjetCollectif(c)?TINT_PERF:'', get:(s)=> simpleFinalGrade(c, s.id)});
   });
+  // Le projet collectif se place juste après l'implication.
+  const pc = cols.findIndex(c=>c.projet);
+  if(pc>=0){ const [col] = cols.splice(pc,1); cols.splice(cols.findIndex(c=>c.label==='Implication')+1, 0, col); }
   return cols;
 }
 function renderRecap(tab, act, activityLabel){
@@ -4140,9 +4143,14 @@ function renderRecap(tab, act, activityLabel){
     cols.forEach(c=>{
       const v = c.get(s);
       const tint = c.bg ? ` style="background:${c.bg}"` : '';
-      if(!v){ html += `<td${tint}>·</td>`; return; }
+      // 3e : note /20 (proposée ou modifiée) à côté de la compétence.
+      const with20 = c.obj && (tab.niveau==='3' || (isTaekwondoTab(tab) && studentIsNiveau3(s)));
+      const num = with20 ? numericFinalGrade(c.obj, s.id) : '';
+      const modified = num!=='' && numericIsModified(c.obj, s.id);
+      const note = num==='' ? '' : ` <span title="${modified?'Note modifiée':'Note /20'}" style="font-weight:800;font-size:.95em;${modified?MODIFIED_NOTE_STYLE:''}">${modified?'✎ ':''}${escapeHtml(String(num))}</span>`;
+      if(!v){ html += `<td${tint}>${note||'·'}</td>`; return; }
       const lc = LEVEL_COLOR[v];
-      html += `<td${tint}><span class="recap-level" style="background:${lc.bg};color:${lc.fg}">${v}</span></td>`;
+      html += `<td${tint?tint.slice(0,-1)+";white-space:nowrap;\"":""}><span class="recap-level" style="background:${lc.bg};color:${lc.fg}">${v}</span>${note}</td>`;
     });
     html += `</tr>`;
   });
