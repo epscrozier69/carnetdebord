@@ -249,3 +249,5 @@ Le **Récap** n'affiche que les évaluations saisies pour au moins un élève af
 **Note /20 proposée (3e)** : calculée automatiquement à partir des lettres. Touchez-la pour la modifier : elle passe sur fond jaune avec ✎ (note proposée barrée à côté). Videz la saisie pour revenir à la proposition.
 
 **Sur ordinateur**, les tableaux gardent une taille de lecture confortable : pour une classe chargée, faites défiler. Sur tablette, ils continuent de se resserrer pour tenir à l'écran.
+
+**Défilement horizontal** : vous pouvez faire défiler au-delà de la fin du tableau, jusqu'à ne garder que les 2 dernières colonnes à côté des noms.

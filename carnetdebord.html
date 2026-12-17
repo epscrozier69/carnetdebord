@@ -444,7 +444,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-17-07';
+const BUILD_TAG = '2026-12-17-08';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -4305,6 +4305,27 @@ function logFit(source, vh, top, gapBelow, h, prevPx, scrollHeightBefore, scroll
   const panel = document.getElementById('fitDebugPanel');
   if(panel && panel.style.display!=='none') renderFitDebugPanel();
 }
+// Marge de défilement à droite : on peut pousser le tableau jusqu'à ne garder que
+// les 2 dernières colonnes à côté des noms (colonnes N° et Élève fixes).
+function addEndScrollRoom(el, table){
+  let room = el.querySelector(':scope > .end-scroll-room');
+  const heads = table.tHead ? [...table.tHead.rows[0].cells] : [];
+  const fixed = heads.filter(th=>th.classList.contains('num')||th.classList.contains('name'));
+  let width = 0;
+  if(fixed.length && heads.length > fixed.length+2 && table.offsetWidth > el.clientWidth){
+    const sum = cells=> cells.reduce((n,c)=>n+c.offsetWidth, 0);
+    const extra = el.clientWidth - sum(fixed) - sum(heads.slice(-2));
+    if(extra>0) width = table.offsetWidth + extra;
+  }
+  if(!width){ if(room) room.style.width = '0px'; return; }
+  if(!room){
+    room = document.createElement('div');
+    room.className = 'end-scroll-room';
+    room.style.cssText = 'height:1px;margin-top:-1px;pointer-events:none;';
+    el.appendChild(room);
+  }
+  room.style.width = width+'px';
+}
 function fitTableScrolls(source){
   const vh = viewportHeight();
   const app = document.getElementById('app');
@@ -4327,6 +4348,7 @@ function fitTableScrolls(source){
     if(el.scrollTop!==savedTop) el.scrollTop = savedTop;
     if(el.scrollLeft!==savedLeft) el.scrollLeft = savedLeft;
     autoShrinkRows(el, h);
+    if(table) addEndScrollRoom(el, table);
     const scrollHeightAfter = table ? table.scrollHeight : 0;
     logFit(source||'?', vh, top, gapBelow, h, Math.round(prevPx), scrollHeightBefore, scrollHeightAfter);
   });
