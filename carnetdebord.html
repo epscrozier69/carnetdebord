@@ -401,6 +401,12 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
   table.data{font-size:clamp(.62rem, calc(.74rem + var(--row-extra-font,0px)), 2rem);}
   .formgrid{grid-template-columns:1fr;}
 }
+/* Natation : titres de compétences sur plusieurs lignes, colonnes étroites sur tablette */
+table.data th.natskill-th{min-width:150px;}
+@media (pointer:coarse){
+  table.data th.natskill-th{min-width:104px;max-width:112px;padding-left:2px;padding-right:2px;}
+  table.data th.long-title{white-space:normal;width:100px;min-width:100px;max-width:108px;padding-left:3px;padding-right:3px;line-height:1.2;font-size:.72rem;overflow-wrap:anywhere;vertical-align:middle;}
+}
 </style>
 </head>
 <body>
@@ -444,7 +450,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-17-09';
+const BUILD_TAG = '2026-12-17-10';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -3254,7 +3260,7 @@ function renderNatationCapacitesPerfGrid(tab, act, activityLabel){
   skills.forEach((sk,i)=>{
     const colI = CUSTOM_EVAL_COLORS[i % CUSTOM_EVAL_COLORS.length];
     const se = sk.seances[0];
-    html += `<th data-drag-id="${escapeHtml(sk.id)}" data-drag-kind="natskill" data-drag-scope="${escapeHtml(tab.id)}" data-drag-extra="${escapeHtml(activityLabel)}" style="background:${colorForColCat(colI,i)};min-width:150px;">
+    html += `<th class="natskill-th" data-drag-id="${escapeHtml(sk.id)}" data-drag-kind="natskill" data-drag-scope="${escapeHtml(tab.id)}" data-drag-extra="${escapeHtml(activityLabel)}" style="background:${colorForColCat(colI,i)};">
       <div style="display:flex;align-items:center;gap:3px;justify-content:center;">
         <span style="touch-action:none;cursor:grab;opacity:.8;font-size:.8rem;" title="Glisser pour réordonner" onpointerdown="dragPointerDown(event,'natskill','${sk.id}','${tab.id}','${escapeAct(activityLabel)}')">⠿</span>
         <div style="font-weight:800;font-size:.72rem;white-space:normal;word-break:break-word;line-height:1.2;cursor:pointer;flex:1;" onclick="if(!justDragged) setNav({natationSkillInfo: nav.natationSkillInfo==='${sk.id}'?null:'${sk.id}'})">${escapeHtml(sk.title)}</div>
@@ -4127,7 +4133,7 @@ function renderRecap(tab, act, activityLabel){
   let html = `<div style="background:${lightTint(recapColor)};border-radius:16px;padding:4px;">
   <div class="card" style="background:transparent;box-shadow:none;--accentbar:linear-gradient(90deg,${recapColor},${shadeColor(recapColor,-24)});"><h2>Récapitulatif — ${escapeHtml(tab.name)} — ${escapeHtml(activityLabel)}</h2>
     <div class="table-scroll"><table class="data"${rowFitStyle(students.length)}><thead><tr><th class="num" style="background:${recapColor}">N°</th><th class="name" style="background:${recapColor}">Élève</th>${classeTh(tab,recapColor)}
-    ${cols.map(c=>`<th style="background:linear-gradient(135deg, ${c.color}, ${shadeColor(c.color,-16)})">${escapeHtml(c.label)}</th>`).join('')}
+    ${cols.map(c=>`<th${isNatationJourTab(tab)?' class="long-title"':''} style="background:linear-gradient(135deg, ${c.color}, ${shadeColor(c.color,-16)})">${escapeHtml(c.label)}</th>`).join('')}
     </tr></thead><tbody>`;
   students.forEach((s,idx)=>{
     html += `<tr><td class="num">${idx+1}</td><td class="${nameCellClass(idx)}">${escapeHtml(s.nomPrenom)}</td>${classeTd(tab,s)}`;
