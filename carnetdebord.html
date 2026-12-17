@@ -444,7 +444,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-17-05';
+const BUILD_TAG = '2026-12-17-06';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -3375,8 +3375,9 @@ function renderEvalFinale(tab, act, activityLabel){
       const col = val ? LEVEL_COLOR[val.replace(/[+-]$/,'')] : {bg:'#f1f5f9',fg:'#64748b'};
       const num = show3e ? numericFinalGrade(c.obj, s.id) : '';
       const hasNum = num!=='';
+      const modified = show3e && numericIsModified(c.obj, s.id);
       const call = `${args},'${c.key}','${s.id}'`;
-      html += `<td${tintAttr(TINT_PERF)}><div class="appel-cell">${show3e?`<button class="nuance-btn" title="Moins" onclick="nuanceEvalFinale(${call},-1)">−</button>`:''}<span class="cell-click" style="background:${col.bg};color:${col.fg}" onclick="cycleEvalFinale(${call})">${val||'·'}</span>${show3e?`<button class="nuance-btn" title="Plus" onclick="nuanceEvalFinale(${call},1)">+</button><button class="add-mini${hasNum?' has-note':''}" data-note-id="${escapeHtml(c.key)}__${escapeHtml(s.id)}" style="${hasNum?'width:auto;min-width:20px;border-radius:9px;padding:0 4px;font-size:.68rem;':''}" title="Note chiffrée" onclick="setNumericFinalOverridePopup(${call},this)">${hasNum?escapeHtml(String(num)):'N'}</button>`:''}</div></td>`;
+      html += `<td${tintAttr(TINT_PERF)}><div class="appel-cell">${show3e?`<button class="nuance-btn" title="Moins" onclick="nuanceEvalFinale(${call},-1)">−</button>`:''}<span class="cell-click" style="background:${col.bg};color:${col.fg}" onclick="cycleEvalFinale(${call})">${val||'·'}</span>${show3e?`<button class="nuance-btn" title="Plus" onclick="nuanceEvalFinale(${call},1)">+</button><button class="add-mini${hasNum?' has-note':''}" data-note-id="${escapeHtml(c.key)}__${escapeHtml(s.id)}" style="${hasNum?'width:auto;min-width:20px;border-radius:9px;padding:0 4px;font-size:.68rem;':''}${modified?MODIFIED_NOTE_STYLE:''}" title="${modified?'Note modifiée — proposée : '+numericFinalAuto(c.obj, s.id):'Note /20 proposée — toucher pour la modifier'}" onclick="setNumericFinalOverridePopup(${call},this)">${modified?'✎':''}${hasNum?escapeHtml(String(num)):'N'}</button>`:''}</div></td>`;
     });
     html += `</tr>`;
   });
@@ -3906,9 +3907,9 @@ function renderSimpleEval(tab, act, activityLabel, key, evalObj, title, legendHt
     if(hasAny3e){
       if(show3e){
         const numOverride = (evalObj.numericFinalOverride||{})[s.id];
-        const hasNumOverride = numOverride!=null && numOverride!=='';
+        const hasNumOverride = numericIsModified(evalObj, s.id);
         const numFinal = numericFinalGrade(evalObj, s.id);
-        html += `<td style="background:${tint||mixWithWhite(catColor,0.3)};text-align:center;"><span class="cell-click" data-note-id="${escapeHtml(key)}__${escapeHtml(s.id)}" style="font-weight:800;${hasNumOverride?'box-shadow:0 0 0 2px '+catColor+' inset;':'opacity:.7;'}" title="${hasNumOverride?"Note finale saisie manuellement — cliquez pour la modifier (vide = retour à la moyenne auto)":"Moyenne automatique des notes N — cliquez pour la saisir ou la forcer manuellement"}" onclick="setNumericFinalOverridePopup('${tab.id}','${escapeAct(activityLabel)}','${key}','${s.id}',this)">${numFinal!==''?numFinal:'·'}</span></td>`;
+        html += `<td style="background:${tint||mixWithWhite(catColor,0.3)};text-align:center;"><span class="cell-click" data-note-id="${escapeHtml(key)}__${escapeHtml(s.id)}" style="font-weight:800;${hasNumOverride?MODIFIED_NOTE_STYLE:'opacity:.75;'}" title="${hasNumOverride?'Note modifiée — proposée : '+numericFinalAuto(evalObj, s.id)+' (vide = revenir à la proposition)':'Note /20 proposée — toucher pour la modifier'}" onclick="setNumericFinalOverridePopup('${tab.id}','${escapeAct(activityLabel)}','${key}','${s.id}',this)">${hasNumOverride?'✎ ':''}${numFinal!==''?escapeHtml(String(numFinal)):'·'}</span>${hasNumOverride?`<span style="font-size:.65rem;opacity:.7;margin-left:4px;text-decoration:line-through;">${numericFinalAuto(evalObj, s.id)}</span>`:''}</td>`;
       } else {
         html += `<td style="background:#f1f5f9;"></td>`;
       }
@@ -4053,15 +4054,26 @@ function levelAverage(values){
   const avg = Math.round(nums.reduce((a,b)=>a+b,0)/nums.length);
   return {4:'TB',3:'S',2:'F',1:'I'}[avg] || '';
 }
+// Barème de conversion (3e) des lettres en note /20.
+const NOTE_POINTS = {'TB+':20,'TB':18.5,'TB-':17,'S+':16,'S':14,'S-':12,'F+':11,'F':9,'F-':7,'I+':6,'I':4,'I-':2};
+// Note proposée : moyenne des évaluations (note chiffrée « N » si saisie, sinon conversion de la lettre).
+// Une compétence finale forcée à la main sert de base à la proposition.
 function numericFinalAuto(evalObj, studentId){
-  const vals = evalObj.seances
-    .map(se=>(se.notes||{})[studentId])
-    .filter(v=>v!=null && v!=='')
-    .map(v=>parseFloat(String(v).replace(',','.')))
-    .filter(n=>!isNaN(n));
+  const forced = (evalObj.finalOverride||{})[studentId];
+  if(forced && NOTE_POINTS[forced]!=null) return NOTE_POINTS[forced];
+  const vals = evalObj.seances.map(se=>{
+    const n = parseFloat(String((se.notes||{})[studentId]==null ? '' : se.notes[studentId]).replace(',','.'));
+    return isNaN(n) ? NOTE_POINTS[se.marks[studentId]] : n;
+  }).filter(n=>n!=null);
   if(!vals.length) return '';
   return Math.round(vals.reduce((a,b)=>a+b,0)/vals.length*10)/10;
 }
+// Vrai si la note saisie à la main diffère de la note proposée.
+function numericIsModified(evalObj, studentId){
+  const o = (evalObj.numericFinalOverride||{})[studentId];
+  return o!=null && o!=='' && parseFloat(String(o).replace(',','.'))!==numericFinalAuto(evalObj, studentId);
+}
+const MODIFIED_NOTE_STYLE = 'background:#fde047;color:#7c2d12;border:2px solid #b45309;border-radius:8px;padding:0 6px;font-weight:900;';
 function numericFinalGrade(evalObj, studentId){
   const override = (evalObj.numericFinalOverride||{})[studentId];
   if(override!=null && override!=='') return override;

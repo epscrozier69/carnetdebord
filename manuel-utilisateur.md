@@ -245,3 +245,5 @@ Toute modification apportée au fichier `carnetdebord.html` (ou à `sw.js`) sur 
 Le **Récap** n'affiche que les évaluations saisies pour au moins un élève affiché.
 
 **Couleurs de fond communes** à tous les tableaux d'évaluation et récaps : bleu très clair = capacités/performance (et Éval finale), orange pâle = implication, vert très pâle = attitude.
+
+**Note /20 proposée (3e)** : calculée automatiquement à partir des lettres. Touchez-la pour la modifier : elle passe sur fond jaune avec ✎ (note proposée barrée à côté). Videz la saisie pour revenir à la proposition.
