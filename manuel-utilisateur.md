@@ -243,3 +243,5 @@ Toute modification apportée au fichier `carnetdebord.html` (ou à `sw.js`) sur 
 **Récap natation** : les compétences (capacités/performance) viennent en premier sur fond bleu très clair, puis l'implication (orange pâle), puis l'attitude (vert très pâle).
 
 Le **Récap** n'affiche que les évaluations saisies pour au moins un élève affiché.
+
+**Couleurs de fond communes** à tous les tableaux d'évaluation et récaps : bleu très clair = capacités/performance (et Éval finale), orange pâle = implication, vert très pâle = attitude.
