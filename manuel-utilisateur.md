@@ -237,5 +237,5 @@ Toute modification apportée au fichier `carnetdebord.html` (ou à `sw.js`) sur 
 ## Groupes de natation : classes
 
 - Une colonne **Classe** est affichée à droite du nom de l'élève (appel, évaluations, récap).
-- La barre **« Classes : »** filtre l'affichage : touchez une ou plusieurs classes ; **« Toutes »** réaffiche tout le groupe. Le choix est mémorisé sur l'appareil.
+- Toucher le titre de colonne **« Classe ▾ »** pour choisir une ou plusieurs classes ; **« Toutes »** réaffiche tout le groupe. Le choix est mémorisé sur l'appareil.
 - Le filtre ne supprime rien et les exports contiennent toujours tout le groupe.

@@ -444,7 +444,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-17-01';
+const BUILD_TAG = '2026-12-17-02';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -1334,14 +1334,31 @@ function toggleClasseFilter(tabId, index){
   }
   nav.classFilter = Object.assign({}, nav.classFilter, {[tabId]:sel});
   renderApp();
+  openClasseFilter(tabId);
 }
-function classFilterBar(tab){
-  if(!isNatationJourTab(tab)) return '';
+// Le choix se fait en touchant le titre de la colonne Classe.
+function openClasseFilter(tabId){
+  const tab = state.tabs[tabId];
   const sel = selectedClasses(tab);
-  const chip = (label, on, index)=>`<button class="btn small${on?'':' ghost'}" onclick="toggleClasseFilter('${tab.id}',${index})">${escapeHtml(label)}</button>`;
-  return `<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px;"><b style="font-size:.8rem;">Classes :</b>${chip('Toutes', !sel.length, -1)}${groupClasses(tab).map((c,i)=>chip(c||'Sans classe', sel.includes(c), i)).join('')}</div>`;
+  const item = (label, on, index)=>`<button class="btn${on?'':' ghost'}" style="display:block;width:100%;margin-bottom:6px;" onclick="toggleClasseFilter('${tabId}',${index})">${on?'✓ ':''}${escapeHtml(label)}</button>`;
+  const appel = nav.section!=='eleves' && nav.activityMode!=='eval';
+  document.getElementById('modalRoot').innerHTML = `<div class="modal-overlay" onmousedown="if(event.target===this) closeModal()">
+    <div class="modal-box" style="max-width:320px;">
+      <h2>Classes affichées</h2>
+      ${item('Toutes', !sel.length, -1)}${groupClasses(tab).map((c,i)=>item(c||'Sans classe', sel.includes(c), i)).join('')}
+      ${appel?`<button class="btn secondary small" onclick="setNav({appelClasseSort:!nav.appelClasseSort})">Appel : trier par classe / par nom</button>`:''}
+      <div class="modal-foot"><button class="btn" onclick="closeModal()">OK</button></div>
+    </div>
+  </div>`;
 }
-function classeTh(tab, color){ return isNatationJourTab(tab) ? `<th style="background:${color}">Classe</th>` : ''; }
+function classeHeading(tab){
+  const sel = selectedClasses(tab);
+  return (sel.length ? escapeHtml(sel.join(', ')) : 'Classe')+' ▾';
+}
+function classeTh(tab, color){
+  if(!isNatationJourTab(tab)) return '';
+  return `<th style="background:${color};cursor:pointer;${selectedClasses(tab).length?'outline:3px solid #fbbf24;outline-offset:-3px;':''}" title="Choisir les classes" onclick="openClasseFilter('${tab.id}')">${classeHeading(tab)}</th>`;
+}
 function classeTd(tab, s){ return isNatationJourTab(tab) ? `<td style="white-space:nowrap;">${escapeHtml(s.classe||'')}</td>` : ''; }
 
 function isNatationJourTab(tab){
@@ -2273,7 +2290,6 @@ function renderApp(){
   }
   html += `</div>`;
 
-  html += classFilterBar(tab);
   html += `<div id="section-content"></div>`;
   document.getElementById('app').innerHTML = html;
 
@@ -2357,7 +2373,7 @@ function renderEleves(tab){
     <div class="table-scroll"><table class="data"${rowFitStyle(students.length)}><thead><tr>
       <th class="num">N°</th>
       <th class="name">Nom Prénom</th>
-      ${tab.fields.map((f,i)=>`<th style="background:${colorForCol(i)};${f.key==='projetAccompagnement'?'max-width:70px;white-space:normal;':''}">${escapeHtml(f.label)}</th>`).join('')}
+      ${tab.fields.map((f,i)=>f.key==='classe'&&isNatationJourTab(tab)?classeTh(tab,colorForCol(i)):`<th style="background:${colorForCol(i)};${f.key==='projetAccompagnement'?'max-width:70px;white-space:normal;':''}">${escapeHtml(f.label)}</th>`).join('')}
       <th style="background:${FIXED_HEADER_BG}">Dispense</th>
       <th style="background:${FIXED_HEADER_BG}">—</th>
     </tr></thead><tbody>`;
@@ -2676,7 +2692,7 @@ function renderAppel(tab, act, activityLabel){
       </h2>
       <button class="btn secondary small" title="Changer l'ordre des colonnes (pour ce tableau uniquement)" onclick="toggleAppelDateOrder('${tab.id}','${escapeAct(activityLabel)}')">${dateOrder==='desc'?'Récent → ancien':'Ancien → récent'}</button>
     </div>
-    <div class="table-scroll"><table class="data"${rowFitStyle(students.length)}><thead><tr><th class="num">N°</th><th class="name">Élève</th>${showClasse?`<th style="background:${FIXED_HEADER_BG};cursor:pointer;" title="Cliquer pour changer le tri" onclick="setNav({appelClasseSort:!nav.appelClasseSort})">Classe ${nav.appelClasseSort?'🔽':'A→Z'}</th>`:''}`;
+    <div class="table-scroll"><table class="data"${rowFitStyle(students.length)}><thead><tr><th class="num">N°</th><th class="name">Élève</th>${isNatationJourTab(tab)?classeTh(tab,FIXED_HEADER_BG):(showClasse?`<th style="background:${FIXED_HEADER_BG};cursor:pointer;" title="Cliquer pour changer le tri" onclick="setNav({appelClasseSort:!nav.appelClasseSort})">Classe ${nav.appelClasseSort?'🔽':'A→Z'}</th>`:'')}`;
   const taekwondoTab = isTaekwondoTab(tab);
   appelsSorted.forEach((ap,i)=>{
     const presCount = students.reduce((n,s)=> n + (['P','RETARD'].includes((ap.records[s.id]||{presence:'SLASH'}).presence)?1:0), 0);
