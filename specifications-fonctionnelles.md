@@ -24,4 +24,5 @@
 
 - Moyenne élève = somme(note x coeff) / somme(coeff) sur les notes présentes ; coeff 4 : capacités, performance, échauffement pratique ; coeff 2 : autres compétences.
 - Moyenne classe par colonne et sur la colonne Moyenne, sur les élèves affichés (tous les élèves dans les exports).
-- Élève ou case sans note : ABS / DP / DISP selon les appels des jours d'évaluation.
+- Élève sans aucune note : DISP si une dispense est en cours, sinon le statut (ABS, DP, DISP) le plus fréquent à l'appel, s'il a été absent ou dispensé au moins aussi souvent que présent.
+- Case sans note d'un élève noté ailleurs : statut seulement s'il n'était présent à aucun des jours de cette évaluation.

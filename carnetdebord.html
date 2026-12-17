@@ -450,7 +450,7 @@ table.data th.natskill-th{min-width:150px;}
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-17-13';
+const BUILD_TAG = '2026-12-17-14';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -4137,13 +4137,28 @@ function recapCoeff(act, c){
   return [ev.capacites, ev.performance, ev.echauffementPratique].includes(c.obj) ? 4 : 2;
 }
 // Statut d'un élève sans note, d'après l'appel des jours d'évaluation (ABS, DP ou DISP).
-function recapStatus(act, objs, studentId, anyAppel){
+function recapStatus(act, objs, studentId){
   const dates = [...new Set(objs.flatMap(o=>o ? o.seances.map(se=>se.date) : []))].sort();
-  let seen = dates.map(d=>presenceForDate(act, d, studentId)).filter(Boolean);
-  if(!seen.length && anyAppel) seen = [...act.appels].sort((a,b)=>a.date.localeCompare(b.date)).map(a=>(a.records[studentId]||{}).presence).filter(Boolean);
+  const seen = dates.map(d=>presenceForDate(act, d, studentId)).filter(Boolean);
   if(seen.some(p=>p==='P' || p==='RETARD')) return '';
   const p = seen.filter(x=>x==='ABS' || x==='DP' || x==='DISP').pop();
   return p ? (p==='ABS' ? 'ABS' : p) : '';
+}
+// Élève sans aucune note : dispense en cours, sinon statut le plus fréquent à l'appel
+// (s'il a été absent/dispensé au moins aussi souvent que présent).
+function recapEmptyStatus(tab, act, s){
+  const appels = [...act.appels].sort((a,b)=>a.date.localeCompare(b.date));
+  const label = Object.keys(tab.activities).find(k=>tab.activities[k]===act);
+  const lastDate = appels.length ? appels[appels.length-1].date : todayISO();
+  if(dispenseAppliesToActivity(activeDispenseAnywhere(s, tab.id, lastDate), label)) return 'DISP';
+  const seen = appels.map(a=>(a.records[s.id]||{}).presence);
+  const count = {ABS:0, DP:0, DISP:0};
+  let present = 0, best = '';
+  seen.forEach(p=>{
+    if(p==='P' || p==='RETARD') present++;
+    else if(p in count){ count[p]++; if(!best || count[p]>=count[best]) best = p; }
+  });
+  return best && count.ABS+count.DP+count.DISP >= present ? best : '';
 }
 function mean(values){
   const nums = values.map(v=>parseFloat(String(v).replace(',','.'))).filter(n=>!isNaN(n));
@@ -4157,7 +4172,7 @@ function recapData(tab, act, students, cols){
     let status = '', avg = '';
     if(is3e){
       const empty = cells.every(x=>!x.v && x.num==='');
-      if(empty) status = recapStatus(act, cols.map(c=>c.obj), s.id, true);
+      if(empty) status = recapEmptyStatus(tab, act, s);
       cells.forEach((x,i)=>{ if(!x.v && x.num==='') x.status = empty ? status : recapStatus(act, [cols[i].obj], s.id); });
       let sum = 0, weight = 0;
       cells.forEach((x,i)=>{
