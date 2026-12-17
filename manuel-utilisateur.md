@@ -241,3 +241,5 @@ Toute modification apportée au fichier `carnetdebord.html` (ou à `sw.js`) sur 
 - Le filtre ne supprime rien et les exports contiennent toujours tout le groupe.
 
 **Récap natation** : les compétences (capacités/performance) viennent en premier sur fond bleu très clair, puis l'implication (orange pâle), puis l'attitude (vert très pâle).
+
+Le **Récap** n'affiche que les évaluations saisies pour au moins un élève affiché.

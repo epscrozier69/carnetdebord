@@ -444,7 +444,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-17-03';
+const BUILD_TAG = '2026-12-17-04';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -1314,8 +1314,9 @@ function sortedStudentsByClasse(students){
 function groupClasses(tab){
   return [...new Set(tab.students.filter(s=>!s.archived).map(s=>(s.classe||'').trim()))].sort((a,b)=>a.localeCompare(b,'fr',{numeric:true}));
 }
+let ignoreClasseFilter = false; // vrai pendant le calcul de la taille des lignes (toujours sur tout le groupe)
 function selectedClasses(tab){
-  if(!isNatationJourTab(tab)) return [];
+  if(ignoreClasseFilter || !isNatationJourTab(tab)) return [];
   const all = groupClasses(tab);
   return ((nav.classFilter||{})[tab.id]||[]).filter(c=>all.includes(c));
 }
@@ -4103,7 +4104,8 @@ function recapColumns(tab, act){
 }
 function renderRecap(tab, act, activityLabel){
   const students = shownStudents(tab);
-  const cols = recapColumns(tab, act);
+  // Seules les évaluations déjà saisies (pour au moins un élève affiché) ont une colonne.
+  const cols = recapColumns(tab, act).filter(c=>students.some(s=>c.get(s)));
   const recapColor = EVAL_CAT_COLOR.recap;
   let html = `<div style="background:${lightTint(recapColor)};border-radius:16px;padding:4px;">
   <div class="card" style="background:transparent;box-shadow:none;--accentbar:linear-gradient(90deg,${recapColor},${shadeColor(recapColor,-24)});"><h2>Récapitulatif — ${escapeHtml(tab.name)} — ${escapeHtml(activityLabel)}</h2>
@@ -4122,6 +4124,7 @@ function renderRecap(tab, act, activityLabel){
     html += `</tr>`;
   });
   if(!students.length) html += `<tr><td class="empty" colspan="99">Aucun élève.</td></tr>`;
+  else if(!cols.length) html += `<tr><td class="empty" colspan="99">Aucune évaluation saisie pour le moment.</td></tr>`;
   html += `</tbody></table></div></div></div>`;
   return html;
 }
@@ -4190,7 +4193,9 @@ function warmElevesCache(tab, boxHeight){
   const appEl = document.getElementById('app');
   const probe = document.createElement('div');
   probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;left:-9999px;top:0;width:'+((appEl&&appEl.clientWidth)||800)+'px;';
+  ignoreClasseFilter = true;
   probe.innerHTML = renderEleves(tab);
+  ignoreClasseFilter = false;
   document.body.appendChild(probe);
   const probeTable = probe.querySelector('table.data');
   let lo = null;
@@ -4225,7 +4230,8 @@ function autoShrinkRows(el, boxHeight){
   // même un repli pour cet onglet, pour ne pas rester à la taille non
   // réduite en attendant — ce repli n'écrase pas la mémorisation d'Élèves.
   const cacheKey = nav.tabId;
-  const isElevesView = nav.section==='eleves';
+  // Avec un filtre de classe actif, la liste affichée n'est plus la référence de taille.
+  const isElevesView = nav.section==='eleves' && !(state.tabs[cacheKey] && selectedClasses(state.tabs[cacheKey]).length);
   if(!isElevesView){
     const cached = cacheKey!=null ? rowStretchCache[cacheKey] : null;
     const target = boxHeight - scrollbarReserve();
