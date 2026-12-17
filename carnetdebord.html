@@ -444,7 +444,7 @@ table.data td.name.name-highlight{background:var(--primary-light)!important;colo
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-16-02';
+const BUILD_TAG = '2026-12-17-01';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -1309,6 +1309,41 @@ function sortedStudentsByClasse(students){
     return (a.nom+a.prenom).localeCompare(b.nom+b.prenom,'fr',{sensitivity:'base'});
   });
 }
+/* ---- Groupes de natation : colonne Classe + filtre d'affichage sur une ou plusieurs classes.
+   N'agit que sur l'écran : les données et les exports gardent tout le groupe. ---- */
+function groupClasses(tab){
+  return [...new Set(tab.students.filter(s=>!s.archived).map(s=>(s.classe||'').trim()))].sort((a,b)=>a.localeCompare(b,'fr',{numeric:true}));
+}
+function selectedClasses(tab){
+  if(!isNatationJourTab(tab)) return [];
+  const all = groupClasses(tab);
+  return ((nav.classFilter||{})[tab.id]||[]).filter(c=>all.includes(c));
+}
+function filterByClasse(tab, students){
+  const sel = selectedClasses(tab);
+  return sel.length ? students.filter(s=>sel.includes((s.classe||'').trim())) : students;
+}
+function shownStudents(tab){ return filterByClasse(tab, sortedStudents(tab.students)); }
+function toggleClasseFilter(tabId, index){
+  const tab = state.tabs[tabId];
+  let sel = selectedClasses(tab);
+  if(index<0) sel = [];
+  else {
+    const c = groupClasses(tab)[index];
+    sel = sel.includes(c) ? sel.filter(x=>x!==c) : [...sel, c];
+  }
+  nav.classFilter = Object.assign({}, nav.classFilter, {[tabId]:sel});
+  renderApp();
+}
+function classFilterBar(tab){
+  if(!isNatationJourTab(tab)) return '';
+  const sel = selectedClasses(tab);
+  const chip = (label, on, index)=>`<button class="btn small${on?'':' ghost'}" onclick="toggleClasseFilter('${tab.id}',${index})">${escapeHtml(label)}</button>`;
+  return `<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px;"><b style="font-size:.8rem;">Classes :</b>${chip('Toutes', !sel.length, -1)}${groupClasses(tab).map((c,i)=>chip(c||'Sans classe', sel.includes(c), i)).join('')}</div>`;
+}
+function classeTh(tab, color){ return isNatationJourTab(tab) ? `<th style="background:${color}">Classe</th>` : ''; }
+function classeTd(tab, s){ return isNatationJourTab(tab) ? `<td style="white-space:nowrap;">${escapeHtml(s.classe||'')}</td>` : ''; }
+
 function isNatationJourTab(tab){
   if(tab.kind==='classe') return false;
   const words = normalize(tab.name).split(' ');
@@ -1397,7 +1432,7 @@ function setNumericFinalOverridePopup(tabId, activityLabel, key, studentId, btnE
   const tab = state.tabs[tabId];
   const taekwondo = isTaekwondoTab(tab);
   const showNumNote3e = tab.niveau==='3';
-  const order = sortedStudents(tab.students).filter(s=> showNumNote3e || (taekwondo && studentIsNiveau3(s))).map(s=>s.id);
+  const order = shownStudents(tab).filter(s=> showNumNote3e || (taekwondo && studentIsNiveau3(s))).map(s=>s.id);
   const student = tab.students.find(s=>s.id===studentId);
   const cur = (evalObj.numericFinalOverride||{})[studentId];
   notePopupCtx = {kind:'numericFinal', tabId, activityLabel, key, studentId, columnKey:key, studentOrder:order};
@@ -2238,6 +2273,7 @@ function renderApp(){
   }
   html += `</div>`;
 
+  html += classFilterBar(tab);
   html += `<div id="section-content"></div>`;
   document.getElementById('app').innerHTML = html;
 
@@ -2303,7 +2339,7 @@ function findDuplicateNameIssues(tabId){
   return out;
 }
 function renderEleves(tab){
-  const students = sortedStudents(tab.students);
+  const students = shownStudents(tab);
   const archived = tab.students.filter(s=>s.archived);
   const nameIssues = findDuplicateNameIssues(tab.id);
   let html = `<div class="card">
@@ -2629,7 +2665,7 @@ function toggleAppelDateOrder(tabId, activityLabel){
 }
 function renderAppel(tab, act, activityLabel){
   const showClasse = appelShowsClasseColumn(tab);
-  const students = (showClasse && nav.appelClasseSort) ? sortedStudentsByClasse(tab.students) : sortedStudents(tab.students);
+  const students = filterByClasse(tab, (showClasse && nav.appelClasseSort) ? sortedStudentsByClasse(tab.students) : sortedStudents(tab.students));
   const dateOrder = getAppelDateOrder(tab.id, activityLabel);
   const appelsSorted = [...act.appels].sort((a,b)=> dateOrder==='desc' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date));
   let html = `<div class="card">
@@ -3185,7 +3221,7 @@ function renderNatationCapacitesPerfGrid(tab, act, activityLabel){
   const ev = act.evaluations;
   const skills = ev.custom;
   skills.forEach(sk=>{ if(!sk.seances.length) sk.seances.push({id:uid(), date:todayISO(), marks:{}, title:''}); });
-  const students = sortedStudents(tab.students);
+  const students = shownStudents(tab);
   const color = EVAL_CAT_COLOR.capacites;
   const infoSkill = skills.find(sk=>sk.id===nav.natationSkillInfo);
   let html = `<div style="background:${lightTint(color)};border-radius:16px;padding:4px;">
@@ -3197,7 +3233,7 @@ function renderNatationCapacitesPerfGrid(tab, act, activityLabel){
     ${infoSkill
       ? `<div class="legend" style="border-left-color:${color};display:block;"><strong class="cell-click" style="cursor:pointer;" title="Cliquer pour renommer cette compétence" onclick="renameCustomEval('${tab.id}','${escapeAct(activityLabel)}','${infoSkill.id}')">${escapeHtml(infoSkill.title)} ✎</strong> <span class="muted" style="font-size:.7rem;">(cliquez un critère pour le modifier)</span>${renderCriteriaChips(tab.id, activityLabel, infoSkill.id, infoSkill.criteria, true)}</div>`
       : `<p class="legend" style="border-left-color:${color};">Cliquez sur le titre d'une compétence pour afficher et modifier son barème TB/S/F/I ici.</p>`}
-    <div class="table-scroll"><table class="data"${rowFitStyle(students.length)}><thead><tr><th class="num" style="background:${color}">N°</th><th class="name" style="background:${color}">Élève</th>`;
+    <div class="table-scroll"><table class="data"${rowFitStyle(students.length)}><thead><tr><th class="num" style="background:${color}">N°</th><th class="name" style="background:${color}">Élève</th>${classeTh(tab,color)}`;
   skills.forEach((sk,i)=>{
     const colI = CUSTOM_EVAL_COLORS[i % CUSTOM_EVAL_COLORS.length];
     const se = sk.seances[0];
@@ -3215,7 +3251,7 @@ function renderNatationCapacitesPerfGrid(tab, act, activityLabel){
   });
   html += `</tr></thead><tbody>`;
   students.forEach((s,idx)=>{
-    html += `<tr><td class="num">${idx+1}</td><td class="${nameCellClass(idx)}">${escapeHtml(s.nomPrenom)}</td>`;
+    html += `<tr><td class="num">${idx+1}</td><td class="${nameCellClass(idx)}">${escapeHtml(s.nomPrenom)}</td>${classeTd(tab,s)}`;
     skills.forEach(sk=>{
       const se = sk.seances[0];
       const presence = presenceForDate(act, se.date, s.id);
@@ -3786,7 +3822,7 @@ function toggleCriteriaLegend(key){
   renderApp();
 }
 function renderSimpleEval(tab, act, activityLabel, key, evalObj, title, legendHtml, catColor, allowCriteriaEdit, extraToolbarHtml){
-  const students = sortedStudents(tab.students);
+  const students = shownStudents(tab);
   const isCustom = key.startsWith('custom_');
   const taekwondo = isTaekwondoTab(tab);
   const showNumNote3e = tab.niveau==='3';
@@ -3813,7 +3849,7 @@ function renderSimpleEval(tab, act, activityLabel, key, evalObj, title, legendHt
       return `<p class="legend" style="border-left-color:${catColor};cursor:pointer;${allowCriteriaEdit?'margin-bottom:4px;':''}" onclick="toggleCriteriaLegend('${escapeAct(legendKey)}')">${legendHtml}</p>
       ${allowCriteriaEdit?renderCriteriaChips(tab.id, activityLabel, key, evalObj.criteria):''}`;
     })()}
-    <div class="table-scroll"><table class="data"${rowFitStyle(students.length)}><thead><tr><th class="num" style="background:${catColor}">N°</th><th class="name" style="background:${catColor}">Élève</th>`;
+    <div class="table-scroll"><table class="data"${rowFitStyle(students.length)}><thead><tr><th class="num" style="background:${catColor}">N°</th><th class="name" style="background:${catColor}">Élève</th>${classeTh(tab,catColor)}`;
   seancesSorted.forEach((se,i)=>{
     const lockable = key==='echauffementTheorie';
     html += `<th style="background:${colorForColCat(catColor,i)}${lockable&&se.locked?';outline:2px solid #fbbf24;outline-offset:-2px':''}">
@@ -3830,7 +3866,7 @@ function renderSimpleEval(tab, act, activityLabel, key, evalObj, title, legendHt
   html += `</tr></thead><tbody>`;
   students.forEach((s,idx)=>{
     const show3e = showNumNote3e || (taekwondo && studentIsNiveau3(s));
-    html += `<tr><td class="num">${idx+1}</td><td class="${nameCellClass(idx)}">${escapeHtml(s.nomPrenom)}</td>`;
+    html += `<tr><td class="num">${idx+1}</td><td class="${nameCellClass(idx)}">${escapeHtml(s.nomPrenom)}</td>${classeTd(tab,s)}`;
     seancesSorted.forEach(se=>{
       const presence = presenceForDate(act, se.date, s.id);
       if(presenceBlocksGrading(presence, key)){ html += `<td>${renderAttendanceOverride(presence)}</td>`; return; }
@@ -4053,16 +4089,16 @@ function recapColumns(tab, act){
   return cols;
 }
 function renderRecap(tab, act, activityLabel){
-  const students = sortedStudents(tab.students);
+  const students = shownStudents(tab);
   const cols = recapColumns(tab, act);
   const recapColor = EVAL_CAT_COLOR.recap;
   let html = `<div style="background:${lightTint(recapColor)};border-radius:16px;padding:4px;">
   <div class="card" style="background:transparent;box-shadow:none;--accentbar:linear-gradient(90deg,${recapColor},${shadeColor(recapColor,-24)});"><h2>Récapitulatif — ${escapeHtml(tab.name)} — ${escapeHtml(activityLabel)}</h2>
-    <div class="table-scroll"><table class="data"${rowFitStyle(students.length)}><thead><tr><th class="num" style="background:${recapColor}">N°</th><th class="name" style="background:${recapColor}">Élève</th>
+    <div class="table-scroll"><table class="data"${rowFitStyle(students.length)}><thead><tr><th class="num" style="background:${recapColor}">N°</th><th class="name" style="background:${recapColor}">Élève</th>${classeTh(tab,recapColor)}
     ${cols.map(c=>`<th style="background:linear-gradient(135deg, ${c.color}, ${shadeColor(c.color,-16)})">${escapeHtml(c.label)}</th>`).join('')}
     </tr></thead><tbody>`;
   students.forEach((s,idx)=>{
-    html += `<tr><td class="num">${idx+1}</td><td class="${nameCellClass(idx)}">${escapeHtml(s.nomPrenom)}</td>`;
+    html += `<tr><td class="num">${idx+1}</td><td class="${nameCellClass(idx)}">${escapeHtml(s.nomPrenom)}</td>${classeTd(tab,s)}`;
     cols.forEach(c=>{
       const v = c.get(s);
       if(!v){ html += `<td>·</td>`; return; }

@@ -233,3 +233,9 @@ Toute modification apportée au fichier `carnetdebord.html` (ou à `sw.js`) sur 
 - Toucher le **nom d'une compétence** pour afficher ses critères au-dessus du tableau (modifiables) ; toucher à nouveau pour les masquer.
 - **« Voir les évaluations datées »** ouvre le détail de la compétence (plusieurs dates, coller un tableau) ; « ← Éval finale » pour revenir.
 - Si une compétence a plusieurs évaluations datées, la colonne affiche la moyenne ; la toucher force la note finale.
+
+## Groupes de natation : classes
+
+- Une colonne **Classe** est affichée à droite du nom de l'élève (appel, évaluations, récap).
+- La barre **« Classes : »** filtre l'affichage : touchez une ou plusieurs classes ; **« Toutes »** réaffiche tout le groupe. Le choix est mémorisé sur l'appareil.
+- Le filtre ne supprime rien et les exports contiennent toujours tout le groupe.
