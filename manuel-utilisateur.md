@@ -263,3 +263,5 @@ Le **Récap** n'affiche que les évaluations saisies pour au moins un élève af
 Le **projet collectif** a son propre fond orange pêche, distinct de l'orange pâle de l'implication.
 
 **Récap 3e** : une colonne **Moyenne /20** (coefficient 4 : capacités, performance, échauffement pratique ; coefficient 2 : les autres ; seules les notes présentes comptent) et une ligne **Moyenne classe**. Sans note, la case indique ABS, DP ou DISP d'après l'appel. Ces informations figurent aussi dans les exports.
+
+**Dispensé en fin de cycle** : si l'élève est noté Disp au dernier appel de l'activité, l'Éval finale et la moyenne du récap affichent DISP. Les notes saisies en cours de cycle sont conservées.

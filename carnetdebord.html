@@ -450,7 +450,7 @@ table.data th.natskill-th{min-width:150px;}
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-17-14';
+const BUILD_TAG = '2026-12-17-15';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -1456,7 +1456,7 @@ function setNumericFinalOverridePopup(tabId, activityLabel, key, studentId, btnE
   const tab = state.tabs[tabId];
   const taekwondo = isTaekwondoTab(tab);
   const showNumNote3e = tab.niveau==='3';
-  const order = shownStudents(tab).filter(s=> showNumNote3e || (taekwondo && studentIsNiveau3(s))).map(s=>s.id);
+  const order = shownStudents(tab).filter(s=> (showNumNote3e || (taekwondo && studentIsNiveau3(s))) && !(nav.evalCat==='evalFinale' && dispensedAtEnd(act, s.id))).map(s=>s.id);
   const student = tab.students.find(s=>s.id===studentId);
   const cur = (evalObj.numericFinalOverride||{})[studentId];
   notePopupCtx = {kind:'numericFinal', tabId, activityLabel, key, studentId, columnKey:key, studentOrder:order};
@@ -3340,6 +3340,11 @@ function nuanceEvalFinale(tabId, activityLabel, key, studentId, delta){
     return base + (delta>0 ? (suffix==='+'?'':'+') : (suffix==='-'?'':'-'));
   });
 }
+// Dispensé au dernier appel de l'activité : la note finale est DISP (les notes du cycle restent enregistrées).
+function dispensedAtEnd(act, studentId){
+  const last = act.appels.filter(a=>a.records[studentId]).sort((a,b)=>a.date.localeCompare(b.date)).pop();
+  return !!last && last.records[studentId].presence==='DISP';
+}
 function renderEvalFinale(tab, act, activityLabel){
   const students = sortedStudents(tab.students);
   const comps = evalFinaleCompetences(act.evaluations);
@@ -3370,6 +3375,7 @@ function renderEvalFinale(tab, act, activityLabel){
     comps.forEach(c=>{
       const se = c.obj.seances.length===1 ? c.obj.seances[0] : null;
       const presence = se ? presenceForDate(act, se.date, s.id) : null;
+      if(dispensedAtEnd(act, s.id)){ html += `<td${tintAttr(c.key.startsWith('custom_')?TINT_PROJET:TINT_PERF)} title="Dispensé au dernier appel : notes du cycle conservées">${statusBadge('DISP')}</td>`; return; }
       if(presenceBlocksGrading(presence, c.key)){ html += `<td${tintAttr(c.key.startsWith('custom_')?TINT_PROJET:TINT_PERF)}>${renderAttendanceOverride(presence)}</td>`; return; }
       const val = finaleValue(c.obj, s.id);
       const col = val ? LEVEL_COLOR[val.replace(/[+-]$/,'')] : {bg:'#f1f5f9',fg:'#64748b'};
@@ -4180,6 +4186,7 @@ function recapData(tab, act, students, cols){
         if(!isNaN(n)){ const k = recapCoeff(act, cols[i]); sum += n*k; weight += k; }
       });
       if(weight) avg = Math.round(sum/weight*10)/10;
+      if(dispensedAtEnd(act, s.id)){ avg = ''; status = 'DISP'; }
     }
     return {s, cells, avg, status};
   });

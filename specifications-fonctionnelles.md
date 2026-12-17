@@ -26,3 +26,5 @@
 - Moyenne classe par colonne et sur la colonne Moyenne, sur les élèves affichés (tous les élèves dans les exports).
 - Élève sans aucune note : DISP si une dispense est en cours, sinon le statut (ABS, DP, DISP) le plus fréquent à l'appel, s'il a été absent ou dispensé au moins aussi souvent que présent.
 - Case sans note d'un élève noté ailleurs : statut seulement s'il n'était présent à aucun des jours de cette évaluation.
+
+- Disp au dernier appel de l'activité : compétences de l'Éval finale et Moyenne /20 affichées DISP (élève exclu de la moyenne de classe de cette colonne) ; aucune donnée modifiée.
