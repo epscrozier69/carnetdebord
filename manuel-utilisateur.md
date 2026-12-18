@@ -269,3 +269,5 @@ Le **projet collectif** a son propre fond orange pêche, distinct de l'orange p�
 **Récap des groupes de natation** : une case sans note affiche ABS, DP ou DISP quand l'élève était absent ou dispensé à l'appel du jour de l'évaluation (ou sur l'ensemble de l'appel s'il n'a aucune note).
 
 **Dates dans le Récap** : sous chaque compétence figure la date de son évaluation (ou « N dates » s'il y en a plusieurs ; survolez pour la liste). Dans l'Éval finale, choisissez la date dans l'en-tête d'une compétence qui n'en a pas encore. Les dates figurent aussi dans les exports.
+
+**Appel — incidents** : le bouton **+** ouvre une liste de cases à cocher (plusieurs choix possibles sans refermer), avec l'annotation. Nouveau : **VS** = oubli de matériel, envoyé en Vie scolaire (permanence).

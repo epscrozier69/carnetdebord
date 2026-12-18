@@ -450,7 +450,7 @@ table.data th.natskill-th{min-width:150px;}
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-18-07';
+const BUILD_TAG = '2026-12-18-08';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -480,6 +480,7 @@ const DISP_TYPE_COLOR = {totale:{bg:'#e9d5ff',fg:'#581c87'}, partielle:{bg:'#fed
 const INCIDENTS = [
   {code:'T',label:'Oubli de tenue'},
   {code:'M',label:'Oubli de matériel'},
+  {code:'VS',label:'Oubli de matériel — Vie scolaire (permanence)'},
   {code:'⚠',label:'Attention'},
   {code:'Obs',label:'Observation'},
   {code:'Exc',label:'Exclusion'},
@@ -488,7 +489,7 @@ const INCIDENTS = [
   {code:'P',label:'Punition'}
 ];
 const INCIDENT_COLOR = {
-  'T':'#f87171', 'M':'#ef4444', '⚠':'#f97316', 'Obs':'#dc2626',
+  'T':'#f87171', 'M':'#ef4444', 'VS':'#be185d', '⚠':'#f97316', 'Obs':'#dc2626',
   'Exc':'#991b1b', 'RA':'#ff1a1a', 'R':'#64748b', 'P':'#ea580c'
 };
 
@@ -2730,11 +2731,7 @@ function renderAppel(tab, act, activityLabel){
             }
             return `<button class="incbtn on" style="background:${bg};box-shadow:0 0 0 1px ${bg} inset;" title="Retirer : ${escapeHtml(inc?inc.label:code)}" onclick="toggleIncident('${tab.id}','${escapeAct(activityLabel)}','${ap.id}','${s.id}','${code}')">${code}</button>`;
           }).join('')}
-          <select class="inc-add${rec.note?' has-note':''}" title="${rec.note?('Annotation : '+escapeHtml(rec.note)):'Ajouter un incident'}" onchange="if(this.value==='__note__'){ openAppelNote('${tab.id}','${escapeAct(activityLabel)}','${ap.id}','${s.id}'); } else if(this.value){ toggleIncident('${tab.id}','${escapeAct(activityLabel)}','${ap.id}','${s.id}', this.value); } this.value='';">
-            <option value="">+</option>
-            <option value="__note__">📝 Annotation${rec.note?' (saisie)':''}</option>
-            ${INCIDENTS.filter(inc=>!rec.incidents.includes(inc.code)).map(inc=>`<option value="${inc.code}">${inc.code} — ${escapeHtml(inc.label)}</option>`).join('')}
-          </select>
+          <button class="inc-add${rec.note?' has-note':''}" title="${rec.note?('Annotation : '+escapeHtml(rec.note)):'Ajouter des incidents (plusieurs choix possibles)'}" onclick="openIncidentPicker('${tab.id}','${escapeAct(activityLabel)}','${ap.id}','${s.id}')">+</button>
         </div>
       </td>`;
     });
@@ -3092,6 +3089,28 @@ function cyclePresence(tabId, activityLabel, appelId, studentId){
   const idx = PRESENCE_CYCLE.indexOf(rec.presence);
   rec.presence = PRESENCE_CYCLE[(idx+1)%PRESENCE_CYCLE.length];
   saveState(); renderApp();
+}
+// Choix des incidents d'un élève : cases à cocher, plusieurs choix possibles sans refermer la fenêtre.
+function openIncidentPicker(tabId, activityLabel, appelId, studentId){
+  const tab = state.tabs[tabId], act = findActivity(tabId, activityLabel);
+  const ap = act && act.appels.find(a=>a.id===appelId), s = tab && tab.students.find(x=>x.id===studentId);
+  if(!ap || !s) return;
+  const rec = ap.records[studentId] || {presence:'SLASH', incidents:[]};
+  const args = `'${tabId}','${escapeAct(activityLabel)}','${appelId}','${studentId}'`;
+  document.getElementById('modalRoot').innerHTML = `<div class="modal-overlay" onmousedown="if(event.target===this) closeModal()">
+    <div class="modal-box" style="max-width:380px;">
+      <h2>${escapeHtml(s.nomPrenom)}</h2>
+      <div style="font-size:.8rem;color:var(--ink-soft);margin-bottom:8px;">${escapeHtml(ap.title||'')} ${ap.title?'—':''} ${fmtDateFR(ap.date)}</div>
+      ${INCIDENTS.map(inc=>`<label style="display:flex;align-items:center;gap:10px;padding:7px 4px;border-bottom:1px solid var(--border);cursor:pointer;">
+        <input type="checkbox" style="width:20px;height:20px;" ${rec.incidents.includes(inc.code)?'checked':''} onchange="toggleIncident(${args},'${inc.code}');openIncidentPicker(${args})">
+        <span class="badge" style="background:${INCIDENT_COLOR[inc.code]||'#334155'};color:#fff;min-width:26px;text-align:center;">${inc.code}</span>
+        <span>${escapeHtml(inc.label)}</span></label>`).join('')}
+      <div class="modal-foot" style="justify-content:space-between;">
+        <button class="btn secondary" onclick="openAppelNote(${args})">📝 Annotation${rec.note?' (saisie)':''}</button>
+        <button class="btn" onclick="closeModal()">Fermer</button>
+      </div>
+    </div>
+  </div>`;
 }
 function toggleIncident(tabId, activityLabel, appelId, studentId, code){
   const act = findActivity(tabId, activityLabel);
