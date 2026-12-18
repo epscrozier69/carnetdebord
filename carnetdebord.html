@@ -450,7 +450,7 @@ table.data th.natskill-th{min-width:150px;}
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-18-02';
+const BUILD_TAG = '2026-12-18-03';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -4068,7 +4068,14 @@ const NOTE_POINTS = {'TB+':20,'TB':18.5,'TB-':17,'S+':16,'S':14,'S-':12,'F+':11,
 // Note proposée : moyenne des évaluations, chaque lettre étant convertie avec le barème ci-dessus.
 // Les notes chiffrées « N » saisies par séance restent enregistrées mais ne servent plus au calcul.
 // Une compétence finale forcée à la main sert de base à la proposition.
+// Les 4 compétences de l'Éval finale ont une seule note : celle de la lettre affichée.
+function isFinaleCompetence(obj){
+  if(!obj) return false;
+  if(obj.id && isProjetCollectif(obj)) return true;
+  return Object.values(state.tabs).some(t=>Object.values(t.activities||{}).some(a=>a.evaluations && [a.evaluations.capacites, a.evaluations.performance, a.evaluations.rolesSociaux].includes(obj)));
+}
 function numericFinalAuto(evalObj, studentId){
+  if(isFinaleCompetence(evalObj)){ const l = finaleValue(evalObj, studentId); return NOTE_POINTS[l]!=null ? NOTE_POINTS[l] : ''; }
   const forced = (evalObj.finalOverride||{})[studentId];
   if(forced && NOTE_POINTS[forced]!=null) return NOTE_POINTS[forced];
   const vals = evalObj.seances.map(se=>{
