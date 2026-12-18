@@ -450,7 +450,7 @@ table.data th.natskill-th{min-width:150px;}
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-18-01';
+const BUILD_TAG = '2026-12-18-02';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -4065,14 +4065,15 @@ function levelAverage(values){
 }
 // Barème de conversion (3e) des lettres en note /20.
 const NOTE_POINTS = {'TB+':20,'TB':18.5,'TB-':17,'S+':16,'S':14,'S-':12,'F+':11,'F':9,'F-':7,'I+':6,'I':4,'I-':2};
-// Note proposée : moyenne des évaluations (note chiffrée « N » si saisie, sinon conversion de la lettre).
+// Note proposée : moyenne des évaluations, chaque lettre étant convertie avec le barème ci-dessus.
+// Les notes chiffrées « N » saisies par séance restent enregistrées mais ne servent plus au calcul.
 // Une compétence finale forcée à la main sert de base à la proposition.
 function numericFinalAuto(evalObj, studentId){
   const forced = (evalObj.finalOverride||{})[studentId];
   if(forced && NOTE_POINTS[forced]!=null) return NOTE_POINTS[forced];
   const vals = evalObj.seances.map(se=>{
-    const n = parseFloat(String((se.notes||{})[studentId]==null ? '' : se.notes[studentId]).replace(',','.'));
-    return isNaN(n) ? NOTE_POINTS[se.marks[studentId]] : n;
+
+    return NOTE_POINTS[se.marks[studentId]];
   }).filter(n=>n!=null);
   if(!vals.length) return '';
   return Math.round(vals.reduce((a,b)=>a+b,0)/vals.length*10)/10;

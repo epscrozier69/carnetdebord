@@ -16,7 +16,7 @@
 ## Note finale /20 en 3e
 
 - Barème : TB+ 20, TB 18,5, TB- 17, S+ 16, S 14, S- 12, F+ 11, F 9, F- 7, I+ 6, I 4, I- 2.
-- Proposée = moyenne (arrondie au dixième) des évaluations : note chiffrée « N » si saisie, sinon conversion de la lettre ; dispenses et absences sans note ignorées.
+- Proposée = moyenne (arrondie au dixième) des lettres converties avec le barème ; les notes chiffrées « N » saisies par séance sont conservées mais ne servent pas au calcul ; dispenses et absences sans note ignorées.
 - Une compétence finale forcée sert de base à la proposition.
 - Une note saisie à la main reste prioritaire et est mise en évidence si elle diffère de la proposition.
 
