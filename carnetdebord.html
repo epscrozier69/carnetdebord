@@ -450,7 +450,7 @@ table.data th.natskill-th{min-width:150px;}
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-18-08';
+const BUILD_TAG = '2026-12-18-09';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -4697,6 +4697,13 @@ if('serviceWorker' in navigator){
   new MutationObserver(()=>{ if(!document.querySelector('#section-content .table-scroll')) setFocus(false); })
     .observe(document.getElementById('app'), {childList:true, subtree:true});
 })();
+/* ---- Un clic sur une date ouvre directement le calendrier (et pas seulement sur la petite icône). ---- */
+document.addEventListener('click', e=>{
+  const i = e.target;
+  if(i && i.tagName==='INPUT' && i.type==='date' && !i.readOnly && !i.disabled && typeof i.showPicker==='function'){
+    try{ i.showPicker(); }catch(_){}
+  }
+});
 bkStartup();
 </script>
 </body>

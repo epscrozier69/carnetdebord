@@ -271,3 +271,5 @@ Le **projet collectif** a son propre fond orange pêche, distinct de l'orange p�
 **Dates dans le Récap** : sous chaque compétence figure la date de son évaluation (ou « N dates » s'il y en a plusieurs ; survolez pour la liste). Dans l'Éval finale, choisissez la date dans l'en-tête d'une compétence qui n'en a pas encore. Les dates figurent aussi dans les exports.
 
 **Appel — incidents** : le bouton **+** ouvre une liste de cases à cocher (plusieurs choix possibles sans refermer), avec l'annotation. Nouveau : **VS** = oubli de matériel, envoyé en Vie scolaire (permanence).
+
+**Dates** : un clic (ou une touche) sur n'importe quelle date, par exemple celle d'un nouvel appel, ouvre directement le calendrier.
