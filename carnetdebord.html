@@ -450,7 +450,7 @@ table.data th.natskill-th{min-width:150px;}
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-18-15';
+const BUILD_TAG = '2026-12-18-16';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -4267,7 +4267,7 @@ function renderRecap(tab, act, activityLabel){
   let html = `<div style="background:${lightTint(recapColor)};border-radius:16px;padding:4px;">
   <div class="card" style="background:transparent;box-shadow:none;--accentbar:linear-gradient(90deg,${recapColor},${shadeColor(recapColor,-24)});"><h2>Récapitulatif — ${escapeHtml(tab.name)} — ${escapeHtml(activityLabel)}</h2>
     <div class="table-scroll"><table class="data"${rowFitStyle(students.length)}><thead><tr><th class="num" style="background:${recapColor}">N°</th><th class="name" style="background:${recapColor}">Élève</th>${classeTh(tab,recapColor)}
-    ${cols.map(c=>`<th${isNatationJourTab(tab)?' class="long-title"':''} style="background:linear-gradient(135deg, ${c.color}, ${shadeColor(c.color,-16)})">${escapeHtml(c.label)}${recapDateLabel(c.obj)?`<div title="${escapeHtml(recapDateTitle(c.obj))}" style="font-size:.62rem;font-weight:600;opacity:.92;text-transform:none;white-space:nowrap;">${escapeHtml(recapDateLabel(c.obj))}</div>`:''}</th>`).join('')}
+    ${cols.map(c=>`<th${isNatationJourTab(tab)?' class="long-title"':''} style="background:linear-gradient(135deg, ${c.color}, ${shadeColor(c.color,-16)})">${escapeHtml(c.label)}${recapDateLabel(c.obj)?`<div title="${escapeHtml(recapDateTitle(c.obj))}" style="font-size:.62rem;font-weight:600;opacity:.92;text-transform:none;white-space:nowrap;">${escapeHtml(recapDateLabel(c.obj))}</div>`:''}${data.is3e?`<div style="font-size:.62rem;font-weight:700;opacity:.92;text-transform:none;white-space:nowrap;">coeff ${recapCoeff(act,c)}</div>`:''}</th>`).join('')}
     ${data.is3e?'<th style="background:#b45309">Moyenne /20</th>':''}
     </tr></thead><tbody>`;
   data.rows.forEach(({s, cells, avg, status},idx)=>{
@@ -4296,7 +4296,7 @@ function recapSheet(tab, act, students){
   const cols = recapColumns(tab, act);
   const data = recapData(tab, act, students, cols);
   const has = cols.map(c=>recapHasNote(tab, c));
-  const out = [['Élève', ...cols.flatMap((c,i)=>{ const d = recapDateLabel(c.obj), lab = c.label+(d?' ('+d+')':''); return has[i] ? [lab, lab+' /20'] : [lab]; }), ...(data.is3e?['Moyenne /20']:[])]];
+  const out = [['Élève', ...cols.flatMap((c,i)=>{ const d = recapDateLabel(c.obj), lab = c.label+(d?' ('+d+')':'')+(data.is3e?' — coeff '+recapCoeff(act,c):''); return has[i] ? [lab, lab+' /20'] : [lab]; }), ...(data.is3e?['Moyenne /20']:[])]];
   data.rows.forEach(r=> out.push([r.s.nomPrenom,
     ...r.cells.flatMap((x,i)=> has[i] ? [x.v||x.status, noteNumber(x.num)] : [x.v||x.status]),
     ...(data.is3e?[r.avg!=='' ? r.avg : r.status]:[])]));
@@ -4306,7 +4306,7 @@ function recapSheet(tab, act, students){
 function recapPdfTable(tab, act, students){
   const cols = recapColumns(tab, act);
   const data = recapData(tab, act, students, cols);
-  let html = `<table><thead><tr><th class="name">Élève</th>${cols.map(c=>`<th>${escapeHtml(c.label)}${recapDateLabel(c.obj)?`<br><small>${escapeHtml(recapDateLabel(c.obj))}</small>`:''}</th>`).join('')}${data.is3e?'<th>Moyenne /20</th>':''}</tr></thead><tbody>`;
+  let html = `<table><thead><tr><th class="name">Élève</th>${cols.map(c=>`<th>${escapeHtml(c.label)}${recapDateLabel(c.obj)?`<br><small>${escapeHtml(recapDateLabel(c.obj))}</small>`:''}${data.is3e?`<br><small>coeff ${recapCoeff(act,c)}</small>`:''}</th>`).join('')}${data.is3e?'<th>Moyenne /20</th>':''}</tr></thead><tbody>`;
   data.rows.forEach(r=>{
     html += `<tr><td class="name">${escapeHtml(r.s.nomPrenom)}</td>`;
     r.cells.forEach(x=>{

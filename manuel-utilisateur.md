@@ -278,3 +278,6 @@ Le **projet collectif** a son propre fond orange pêche, distinct de l'orange p�
 
 ## Rappel du barème /20 (3e)
 Pour les classes de 3e, la légende au-dessus de chaque tableau d'évaluation (Implication, Attitude, Capacités…) rappelle aussi le barème de conversion des lettres en note /20 (TB+ = 20 … I- = 2).
+
+## Coefficients dans le Récap (3e)
+Pour les 3e, chaque colonne du Récap affiche son coefficient (coeff 4 ou 2) sous la date de la compétence. Il figure aussi dans les exports Excel et PDF.

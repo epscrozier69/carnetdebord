@@ -29,3 +29,6 @@
 - Case sans note d'un élève noté ailleurs : statut seulement s'il n'était présent à aucun des jours de cette évaluation.
 
 - Disp au dernier appel de l'activité : compétences de l'Éval finale et Moyenne /20 affichées DISP (élève exclu de la moyenne de classe de cette colonne) ; aucune donnée modifiée.
+
+## Récap 3e : coefficients visibles
+Coeff 4 : capacités, performance, échauffement pratique ; coeff 2 : les autres compétences. Le coefficient est affiché dans l'en-tête de chaque colonne (écran, Excel, PDF).
