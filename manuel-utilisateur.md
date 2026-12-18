@@ -284,3 +284,6 @@ Pour les 3e, chaque colonne du Récap affiche son coefficient (coeff 4 ou 2) sou
 
 ## Éval finale : une seule évaluation par compétence
 Pour Capacités, Performance, Rôles sociaux et Projet collectif, dès qu'une évaluation existe, les boutons « + Nouvelle évaluation » et « Coller un tableau » sont remplacés par « 1 seule évaluation ». Les évaluations déjà présentes ne sont pas modifiées ni fusionnées ; on peut en supprimer avec le ✕ de la colonne.
+
+## Éval finale : élève absent
+Dans l'Éval finale, la note d'un élève absent (ABS, DP…) le jour de l'évaluation reste modifiable : la pastille de son statut s'affiche à côté de la note. Seul un élève dispensé (DISP) au dernier appel affiche DISP à la place de la note.
