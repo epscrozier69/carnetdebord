@@ -265,3 +265,5 @@ Le **projet collectif** a son propre fond orange pêche, distinct de l'orange p�
 **Récap 3e** : une colonne **Moyenne /20** (coefficient 4 : capacités, performance, échauffement pratique ; coefficient 2 : les autres ; seules les notes présentes comptent) et une ligne **Moyenne classe**. Sans note, la case indique ABS, DP ou DISP d'après l'appel. Ces informations figurent aussi dans les exports.
 
 **Dispensé en fin de cycle** : si l'élève est noté Disp au dernier appel de l'activité, l'Éval finale et la moyenne du récap affichent DISP. Les notes saisies en cours de cycle sont conservées.
+
+**Récap des groupes de natation** : une case sans note affiche ABS, DP ou DISP quand l'élève était absent ou dispensé à l'appel du jour de l'évaluation (ou sur l'ensemble de l'appel s'il n'a aucune note).

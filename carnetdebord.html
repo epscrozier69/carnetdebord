@@ -450,7 +450,7 @@ table.data th.natskill-th{min-width:150px;}
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-18-04';
+const BUILD_TAG = '2026-12-18-05';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -4110,9 +4110,9 @@ function recapColumns(tab, act){
   const ev = act.evaluations;
   if(isNatationJourTab(tab)){
     // Ordre demandé : capacités/performance, puis implication, puis attitude, chacun sur son fond pâle.
-    const cols = ev.custom.map((c,i)=>({label:c.title, color:CUSTOM_EVAL_COLORS[i % CUSTOM_EVAL_COLORS.length], bg:TINT_PERF, get:(s)=> simpleFinalGrade(c, s.id)}));
-    cols.push({label:'Implication', color:EVAL_CAT_COLOR.implication, bg:CAT_TINT.implication, get:(s)=> simpleFinalGrade(ev.implication, s.id)});
-    cols.push({label:'Attitude', color:EVAL_CAT_COLOR.attitude, bg:CAT_TINT.attitude, get:(s)=> simpleFinalGrade(ev.attitude, s.id)});
+    const cols = ev.custom.map((c,i)=>({label:c.title, obj:c, color:CUSTOM_EVAL_COLORS[i % CUSTOM_EVAL_COLORS.length], bg:TINT_PERF, get:(s)=> simpleFinalGrade(c, s.id)}));
+    cols.push({label:'Implication', obj:ev.implication, color:EVAL_CAT_COLOR.implication, bg:CAT_TINT.implication, get:(s)=> simpleFinalGrade(ev.implication, s.id)});
+    cols.push({label:'Attitude', obj:ev.attitude, color:EVAL_CAT_COLOR.attitude, bg:CAT_TINT.attitude, get:(s)=> simpleFinalGrade(ev.attitude, s.id)});
     return cols;
   }
   const cols = [
@@ -4184,13 +4184,16 @@ function mean(values){
 // Contenu du Récap, commun à l'écran et aux exports.
 function recapData(tab, act, students, cols){
   const is3e = tab.niveau==='3';
+  const withStatus = is3e || isNatationJourTab(tab); // statut d'appel dans les cases sans note
   const rows = students.map(s=>{
     const cells = cols.map(c=>Object.assign({v:c.get(s)||'', status:''}, recapNote(tab, c, s)));
     let status = '', avg = '';
-    if(is3e){
+    if(withStatus){
       const empty = cells.every(x=>!x.v && x.num==='');
       if(empty) status = recapEmptyStatus(tab, act, s);
       cells.forEach((x,i)=>{ if(!x.v && x.num==='') x.status = empty ? status : recapStatus(act, [cols[i].obj], s.id); });
+    }
+    if(is3e){
       let sum = 0, weight = 0;
       cells.forEach((x,i)=>{
         const n = parseFloat(String(x.num).replace(',','.'));
