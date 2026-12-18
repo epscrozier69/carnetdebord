@@ -450,7 +450,7 @@ table.data th.natskill-th{min-width:150px;}
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-18-10';
+const BUILD_TAG = '2026-12-18-11';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -480,7 +480,7 @@ const DISP_TYPE_COLOR = {totale:{bg:'#e9d5ff',fg:'#581c87'}, partielle:{bg:'#fed
 const INCIDENTS = [
   {code:'T',label:'Oubli de tenue'},
   {code:'M',label:'Oubli de matériel'},
-  {code:'VS',label:'Oubli de matériel — Vie scolaire (permanence)'},
+  {code:'VS',label:'Vie scolaire',hint:'Élève sans ses affaires (oubli de matériel), envoyé en vie scolaire'},
   {code:'⚠',label:'Attention'},
   {code:'Obs',label:'Observation'},
   {code:'Exc',label:'Exclusion'},
@@ -2729,7 +2729,7 @@ function renderAppel(tab, act, activityLabel){
               const doneStyle = 'background:#e2e8f0;box-shadow:0 0 0 1px #94a3b8 inset;color:#475569;text-decoration:line-through;text-decoration-thickness:2.5px;text-decoration-color:#dc2626;';
               return `<button class="incbtn on" style="${rec.punitionDone?doneStyle:`background:${bg};box-shadow:0 0 0 1px ${bg} inset;`}" title="${title}" onclick="cyclePunition('${tab.id}','${escapeAct(activityLabel)}','${ap.id}','${s.id}')">P</button>`;
             }
-            return `<button class="incbtn on" style="background:${bg};box-shadow:0 0 0 1px ${bg} inset;" title="Retirer : ${escapeHtml(inc?inc.label:code)}" onclick="toggleIncident('${tab.id}','${escapeAct(activityLabel)}','${ap.id}','${s.id}','${code}')">${code}</button>`;
+            return `<button class="incbtn on" style="background:${bg};box-shadow:0 0 0 1px ${bg} inset;" title="Retirer : ${escapeHtml(inc?(inc.hint||inc.label):code)}" onclick="toggleIncident('${tab.id}','${escapeAct(activityLabel)}','${ap.id}','${s.id}','${code}')">${code}</button>`;
           }).join('')}
           <button class="inc-add${rec.note?' has-note':''}" title="${rec.note?('Annotation : '+escapeHtml(rec.note)):'Ajouter des incidents (plusieurs choix possibles)'}" onclick="openIncidentPicker('${tab.id}','${escapeAct(activityLabel)}','${ap.id}','${s.id}')">+</button>
         </div>
@@ -3101,7 +3101,7 @@ function openIncidentPicker(tabId, activityLabel, appelId, studentId){
     <div class="modal-box" style="max-width:380px;">
       <h2>${escapeHtml(s.nomPrenom)}</h2>
       <div style="font-size:.8rem;color:var(--ink-soft);margin-bottom:8px;">${escapeHtml(ap.title||'')} ${ap.title?'—':''} ${fmtDateFR(ap.date)}</div>
-      ${INCIDENTS.map(inc=>`<label style="display:flex;align-items:center;gap:10px;padding:7px 4px;border-bottom:1px solid var(--border);cursor:pointer;">
+      ${INCIDENTS.map(inc=>`<label title="${escapeHtml(inc.hint||inc.label)}" style="display:flex;align-items:center;gap:10px;padding:7px 4px;border-bottom:1px solid var(--border);cursor:pointer;">
         <input type="checkbox" style="width:20px;height:20px;" ${rec.incidents.includes(inc.code)?'checked':''} onchange="toggleIncident(${args},'${inc.code}');openIncidentPicker(${args})">
         <span class="badge" style="background:${INCIDENT_COLOR[inc.code]||'#334155'};color:#fff;min-width:26px;text-align:center;">${inc.code}</span>
         <span>${escapeHtml(inc.label)}</span></label>`).join('')}
