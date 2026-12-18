@@ -450,7 +450,7 @@ table.data th.natskill-th{min-width:150px;}
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-18-06';
+const BUILD_TAG = '2026-12-18-07';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -3368,7 +3368,7 @@ function renderEvalFinale(tab, act, activityLabel){
     const se = c.obj.seances.length===1 ? c.obj.seances[0] : null;
     html += `<th style="background:${c.color}${open===c?';outline:3px solid #fbbf24;outline-offset:-3px':''}">
       <div style="font-weight:800;cursor:pointer;" title="Afficher les critères" onclick="setNav({finaleCrit:${open===c?'null':`'${c.key}'`}})">${escapeHtml(c.label)} ${open===c?'▴':'▾'}</div>
-      ${se?`<input type="date" value="${se.date}" style="width:100px;border:none;background:transparent;color:#fff;font-weight:700;" onchange="updateSimpleDate(${args},'${c.key}','${se.id}',this.value);renderApp()">`:''}
+      ${se?`<input type="date" value="${se.date}" style="width:100px;border:none;background:transparent;color:#fff;font-weight:700;" onchange="updateSimpleDate(${args},'${c.key}','${se.id}',this.value);renderApp()">`:c.obj.seances.length?`<div style="font-size:.7rem;font-weight:700;white-space:nowrap;" title="${escapeHtml(recapDateTitle(c.obj))} — voir les évaluations datées">${escapeHtml(recapDateLabel(c.obj)||fmtDateFR(c.obj.seances[c.obj.seances.length-1].date))}</div>`:`<input type="date" value="" title="Choisir la date de cette évaluation" style="width:100px;border:none;background:transparent;color:#fff;font-weight:700;" onchange="setFinaleDate(${args},'${c.key}',this.value)">`}
     </th>`;
   });
   html += `</tr></thead><tbody>`;
@@ -4206,6 +4206,24 @@ function recapData(tab, act, students, cols){
   });
   return {is3e, rows, colAvg: cols.map((c,i)=>mean(rows.map(r=>r.cells[i].num))), classAvg: mean(rows.map(r=>r.avg))};
 }
+// Dates d'évaluation d'une compétence : seules les évaluations contenant au moins une note comptent.
+function recapDates(obj){
+  if(!obj || !obj.seances) return [];
+  return [...new Set(obj.seances.filter(se=>Object.values(se.marks||{}).some(Boolean)).map(se=>se.date).filter(Boolean))].sort();
+}
+function recapDateLabel(obj){
+  const d = recapDates(obj);
+  return d.length===0 ? '' : d.length===1 ? fmtDateFR(d[0]) : d.length+' dates';
+}
+function recapDateTitle(obj){ return recapDates(obj).map(fmtDateFR).join(', '); }
+// Éval finale : choisir la date d'une compétence qui n'a encore aucune évaluation.
+function setFinaleDate(tabId, activityLabel, key, val){
+  if(!val) return;
+  const obj = findSimpleEval(findActivity(tabId, activityLabel), key);
+  if(obj.seances.length) obj.seances[0].date = val;
+  else obj.seances.push({id:uid(), date:val, marks:{}, title:'', notes:{}});
+  saveState(); renderApp();
+}
 function recapShownColumns(tab, act, students){
   return recapColumns(tab, act).filter(c=>students.some(s=>c.get(s) || recapNote(tab, c, s).num!==''));
 }
@@ -4223,7 +4241,7 @@ function renderRecap(tab, act, activityLabel){
   let html = `<div style="background:${lightTint(recapColor)};border-radius:16px;padding:4px;">
   <div class="card" style="background:transparent;box-shadow:none;--accentbar:linear-gradient(90deg,${recapColor},${shadeColor(recapColor,-24)});"><h2>Récapitulatif — ${escapeHtml(tab.name)} — ${escapeHtml(activityLabel)}</h2>
     <div class="table-scroll"><table class="data"${rowFitStyle(students.length)}><thead><tr><th class="num" style="background:${recapColor}">N°</th><th class="name" style="background:${recapColor}">Élève</th>${classeTh(tab,recapColor)}
-    ${cols.map(c=>`<th${isNatationJourTab(tab)?' class="long-title"':''} style="background:linear-gradient(135deg, ${c.color}, ${shadeColor(c.color,-16)})">${escapeHtml(c.label)}</th>`).join('')}
+    ${cols.map(c=>`<th${isNatationJourTab(tab)?' class="long-title"':''} style="background:linear-gradient(135deg, ${c.color}, ${shadeColor(c.color,-16)})">${escapeHtml(c.label)}${recapDateLabel(c.obj)?`<div title="${escapeHtml(recapDateTitle(c.obj))}" style="font-size:.62rem;font-weight:600;opacity:.92;text-transform:none;white-space:nowrap;">${escapeHtml(recapDateLabel(c.obj))}</div>`:''}</th>`).join('')}
     ${data.is3e?'<th style="background:#b45309">Moyenne /20</th>':''}
     </tr></thead><tbody>`;
   data.rows.forEach(({s, cells, avg, status},idx)=>{
@@ -4252,7 +4270,7 @@ function recapSheet(tab, act, students){
   const cols = recapColumns(tab, act);
   const data = recapData(tab, act, students, cols);
   const has = cols.map(c=>recapHasNote(tab, c));
-  const out = [['Élève', ...cols.flatMap((c,i)=> has[i] ? [c.label, c.label+' /20'] : [c.label]), ...(data.is3e?['Moyenne /20']:[])]];
+  const out = [['Élève', ...cols.flatMap((c,i)=>{ const d = recapDateLabel(c.obj), lab = c.label+(d?' ('+d+')':''); return has[i] ? [lab, lab+' /20'] : [lab]; }), ...(data.is3e?['Moyenne /20']:[])]];
   data.rows.forEach(r=> out.push([r.s.nomPrenom,
     ...r.cells.flatMap((x,i)=> has[i] ? [x.v||x.status, noteNumber(x.num)] : [x.v||x.status]),
     ...(data.is3e?[r.avg!=='' ? r.avg : r.status]:[])]));
@@ -4262,7 +4280,7 @@ function recapSheet(tab, act, students){
 function recapPdfTable(tab, act, students){
   const cols = recapColumns(tab, act);
   const data = recapData(tab, act, students, cols);
-  let html = `<table><thead><tr><th class="name">Élève</th>${cols.map(c=>`<th>${escapeHtml(c.label)}</th>`).join('')}${data.is3e?'<th>Moyenne /20</th>':''}</tr></thead><tbody>`;
+  let html = `<table><thead><tr><th class="name">Élève</th>${cols.map(c=>`<th>${escapeHtml(c.label)}${recapDateLabel(c.obj)?`<br><small>${escapeHtml(recapDateLabel(c.obj))}</small>`:''}</th>`).join('')}${data.is3e?'<th>Moyenne /20</th>':''}</tr></thead><tbody>`;
   data.rows.forEach(r=>{
     html += `<tr><td class="name">${escapeHtml(r.s.nomPrenom)}</td>`;
     r.cells.forEach(x=>{

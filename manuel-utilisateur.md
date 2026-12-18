@@ -267,3 +267,5 @@ Le **projet collectif** a son propre fond orange pêche, distinct de l'orange p�
 **Dispensé en fin de cycle** : si l'élève est noté Disp au dernier appel de l'activité, l'Éval finale et la moyenne du récap affichent DISP. Les notes saisies en cours de cycle sont conservées.
 
 **Récap des groupes de natation** : une case sans note affiche ABS, DP ou DISP quand l'élève était absent ou dispensé à l'appel du jour de l'évaluation (ou sur l'ensemble de l'appel s'il n'a aucune note).
+
+**Dates dans le Récap** : sous chaque compétence figure la date de son évaluation (ou « N dates » s'il y en a plusieurs ; survolez pour la liste). Dans l'Éval finale, choisissez la date dans l'en-tête d'une compétence qui n'en a pas encore. Les dates figurent aussi dans les exports.
