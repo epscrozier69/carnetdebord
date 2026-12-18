@@ -1,4 +1,4 @@
-const CACHE_NAME = 'carnetdebord-cache-v39';
+const CACHE_NAME = 'carnetdebord-cache-v40';
 const SHELL_URL = './carnetdebord.html';
 const PRECACHE_URLS = [
   SHELL_URL,
