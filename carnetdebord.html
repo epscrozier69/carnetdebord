@@ -450,7 +450,7 @@ table.data th.natskill-th{min-width:150px;}
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-17-15';
+const BUILD_TAG = '2026-12-18-01';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -3316,9 +3316,12 @@ function finaleValue(obj, studentId){
   if(obj.seances.length===1) return obj.seances[0].marks[studentId] || '';
   return levelAverage(obj.seances.map(se=>se.marks[studentId]));
 }
+// change(affichée, enregistrée) : en mode « note finale forcée », le cycle repart de la valeur forcée (vide au départ),
+// jamais de la moyenne affichée, sinon TB et S ne seraient plus atteignables.
 function finaleWrite(tabId, activityLabel, key, studentId, change){
   const obj = findSimpleEval(findActivity(tabId, activityLabel), key);
-  const next = change(finaleValue(obj, studentId));
+  const stored = finaleUsesOverride(obj, studentId) ? ((obj.finalOverride||{})[studentId] || '') : finaleValue(obj, studentId);
+  const next = change(finaleValue(obj, studentId), stored);
   if(next===null) return;
   if(finaleUsesOverride(obj, studentId)){
     if(!obj.finalOverride) obj.finalOverride = {};
@@ -3330,7 +3333,7 @@ function finaleWrite(tabId, activityLabel, key, studentId, change){
   saveState(); renderApp();
 }
 function cycleEvalFinale(tabId, activityLabel, key, studentId){
-  finaleWrite(tabId, activityLabel, key, studentId, cur=>LEVEL_CYCLE[(LEVEL_CYCLE.indexOf(cur.replace(/[+-]$/,''))+1)%LEVEL_CYCLE.length]);
+  finaleWrite(tabId, activityLabel, key, studentId, (shown, stored)=>LEVEL_CYCLE[(LEVEL_CYCLE.indexOf(stored.replace(/[+-]$/,''))+1)%LEVEL_CYCLE.length]);
 }
 function nuanceEvalFinale(tabId, activityLabel, key, studentId, delta){
   finaleWrite(tabId, activityLabel, key, studentId, cur=>{
