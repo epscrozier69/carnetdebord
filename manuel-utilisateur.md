@@ -281,3 +281,6 @@ Pour les classes de 3e, la légende au-dessus de chaque tableau d'évaluation (I
 
 ## Coefficients dans le Récap (3e)
 Pour les 3e, chaque colonne du Récap affiche son coefficient (coeff 4 ou 2) sous la date de la compétence. Il figure aussi dans les exports Excel et PDF.
+
+## Éval finale : une seule évaluation par compétence
+Pour Capacités, Performance, Rôles sociaux et Projet collectif, dès qu'une évaluation existe, les boutons « + Nouvelle évaluation » et « Coller un tableau » sont remplacés par « 1 seule évaluation ». Les évaluations déjà présentes ne sont pas modifiées ni fusionnées ; on peut en supprimer avec le ✕ de la colonne.

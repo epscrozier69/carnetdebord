@@ -32,3 +32,6 @@
 
 ## Récap 3e : coefficients visibles
 Coeff 4 : capacités, performance, échauffement pratique ; coeff 2 : les autres compétences. Le coefficient est affiché dans l'en-tête de chaque colonne (écran, Excel, PDF).
+
+## Éval finale : évaluation unique
+Une compétence de l'Éval finale (hors groupes de natation) n'accepte qu'une seule évaluation datée. L'ajout d'une seconde (bouton ou collage de tableau) est refusé.

@@ -450,7 +450,7 @@ table.data th.natskill-th{min-width:150px;}
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-18-16';
+const BUILD_TAG = '2026-12-18-17';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -3483,6 +3483,7 @@ function addCustomEval(tabId, activityLabel){
 }
 let pasteTableCtx = null;
 function openPasteTableModal(tabId, activityLabel, key){
+  { const o = findSimpleEval(findActivity(tabId, activityLabel), key); if(o && o.seances.length>=1 && isFinaleCompetence(o) && !isNatationJourTab(state.tabs[tabId])){ alert("Éval finale : une seule évaluation par compétence."); return; } }
   pasteTableCtx = {tabId, activityLabel, key};
   document.getElementById('pasteTableInput').value = '';
   document.getElementById('pasteTableModal').style.display = 'flex';
@@ -3870,6 +3871,7 @@ function toggleCriteriaLegend(key){
 function renderSimpleEval(tab, act, activityLabel, key, evalObj, title, legendHtml, catColor, allowCriteriaEdit, extraToolbarHtml){
   const students = shownStudents(tab);
   const isCustom = key.startsWith('custom_');
+  const singleEval = !isNatationJourTab(tab) && isFinaleCompetence(evalObj) && evalObj.seances.length>=1;
   const tint = CAT_TINT[key] || (!isCustom ? '' : isNatationJourTab(tab) ? TINT_PERF : isProjetCollectif(evalObj) ? TINT_PROJET : '');
   const taekwondo = isTaekwondoTab(tab);
   const showNumNote3e = tab.niveau==='3';
@@ -3883,8 +3885,8 @@ function renderSimpleEval(tab, act, activityLabel, key, evalObj, title, legendHt
         ${isCustom?`<button class="icon-btn edit" title="Renommer l'onglet" onclick="renameCustomEval('${tab.id}','${escapeAct(activityLabel)}','${key}')">✎</button><button class="icon-btn danger" title="Supprimer l'onglet" onclick="deleteCustomEval('${tab.id}','${escapeAct(activityLabel)}','${key}')">🗑</button>`:''}
       </h2>
       ${extraToolbarHtml||''}
-      <button class="btn small" onclick="addSimpleSeance('${tab.id}','${escapeAct(activityLabel)}','${key}')">+ Nouvelle évaluation</button>
-      <button class="btn secondary small" title="Coller un tableau (Excel/Word) : chaque colonne devient une évaluation de cette compétence, remplie pour tous les élèves d'un coup" onclick="openPasteTableModal('${tab.id}','${escapeAct(activityLabel)}','${key}')">📋 Coller un tableau</button>
+      ${singleEval?`<span class="legend" style="margin:0;padding:4px 10px;" title="Éval finale : une seule évaluation par compétence">1 seule évaluation</span>`:`<button class="btn small" onclick="addSimpleSeance('${tab.id}','${escapeAct(activityLabel)}','${key}')">+ Nouvelle évaluation</button>`}
+      ${singleEval?'':`<button class="btn secondary small" title="Coller un tableau (Excel/Word) : chaque colonne devient une évaluation de cette compétence, remplie pour tous les élèves d'un coup" onclick="openPasteTableModal('${tab.id}','${escapeAct(activityLabel)}','${key}')">📋 Coller un tableau</button>`}
       <button class="btn secondary small" title="Changer l'ordre des colonnes" onclick="toggleSimpleDateOrder('${tab.id}','${escapeAct(activityLabel)}','${key}')">${dateOrder==='desc'?'Récent → ancien':'Ancien → récent'}</button>
     </div>
     ${(()=>{
@@ -3961,6 +3963,7 @@ function findSimpleEval(act, key){
 }
 function addSimpleSeance(tabId, activityLabel, key){
   const act = findActivity(tabId, activityLabel);
+  { const o = findSimpleEval(act, key); if(o.seances.length>=1 && isFinaleCompetence(o) && !isNatationJourTab(state.tabs[tabId])){ alert("Éval finale : une seule évaluation par compétence."); return; } }
   findSimpleEval(act, key).seances.push({id:uid(), date:todayISO(), marks:{}, title:'', notes:{}});
   saveState(); renderApp();
 }
