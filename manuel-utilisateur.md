@@ -287,3 +287,5 @@ Pour Capacités, Performance, Rôles sociaux et Projet collectif, dès qu'une é
 
 ## Éval finale : élève absent
 Dans l'Éval finale, la note d'un élève absent (ABS, DP…) le jour de l'évaluation reste modifiable : la pastille de son statut s'affiche à côté de la note. Seul un élève dispensé (DISP) au dernier appel affiche DISP à la place de la note.
+
+Précision (élève absent) : la cellule n'affiche d'abord que la pastille du statut. Un clic dessus fait apparaître la compétence (−, lettre, +) et la note /20 pour les saisir ; un second clic sur la pastille les masque de nouveau.

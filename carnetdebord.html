@@ -450,7 +450,7 @@ table.data th.natskill-th{min-width:150px;}
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-18-18';
+const BUILD_TAG = '2026-12-18-19';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -3367,6 +3367,8 @@ function dispensedAtEnd(act, studentId){
   const last = act.appels.filter(a=>a.records[studentId]).sort((a,b)=>a.date.localeCompare(b.date)).pop();
   return !!last && last.records[studentId].presence==='DISP';
 }
+let finaleRevealed = {};
+function toggleFinaleReveal(k){ finaleRevealed[k] = !finaleRevealed[k]; renderApp(); }
 function renderEvalFinale(tab, act, activityLabel){
   const students = sortedStudents(tab.students);
   const comps = evalFinaleCompetences(act.evaluations);
@@ -3398,7 +3400,10 @@ function renderEvalFinale(tab, act, activityLabel){
       const se = c.obj.seances.length===1 ? c.obj.seances[0] : null;
       const presence = se ? presenceForDate(act, se.date, s.id) : null;
       if(dispensedAtEnd(act, s.id)){ html += `<td${tintAttr(c.key.startsWith('custom_')?TINT_PROJET:TINT_PERF)} title="Dispensé au dernier appel : notes du cycle conservées">${statusBadge('DISP')}</td>`; return; }
-      const absBadge = presenceBlocksGrading(presence, c.key) ? renderAttendanceOverride(presence).replace("non noté","note finale modifiable") : '';
+      const blocked = presenceBlocksGrading(presence, c.key), rk = tab.id+'|'+s.id+'|'+c.key;
+      const badgeBtn = blocked ? `<span style="cursor:pointer" onclick="toggleFinaleReveal('${rk}')">${renderAttendanceOverride(presence).replace("non noté","cliquer pour saisir / masquer la note finale")}</span>` : '';
+      if(blocked && !finaleRevealed[rk]){ html += `<td${tintAttr(c.key.startsWith('custom_')?TINT_PROJET:TINT_PERF)}>${badgeBtn}</td>`; return; }
+      const absBadge = badgeBtn;
       const val = finaleValue(c.obj, s.id);
       const col = val ? LEVEL_COLOR[val.replace(/[+-]$/,'')] : {bg:'#f1f5f9',fg:'#64748b'};
       const num = show3e ? numericFinalGrade(c.obj, s.id) : '';
