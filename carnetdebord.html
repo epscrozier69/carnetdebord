@@ -450,7 +450,7 @@ table.data th.natskill-th{min-width:150px;}
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-18-09';
+const BUILD_TAG = '2026-12-18-10';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -3072,8 +3072,8 @@ function renameAppelTitle(tabId, activityLabel, appelId){
 function updateAppelDate(tabId, activityLabel, appelId, val){
   const act = findActivity(tabId, activityLabel);
   const ap = act.appels.find(a=>a.id===appelId);
-  if(ap) ap.date = val;
-  saveState();
+  if(ap && val) ap.date = val;
+  saveState(); renderApp(); // le jour de la semaine, le tri des colonnes et le total suivent la nouvelle date
 }
 function deleteAppel(tabId, activityLabel, appelId){
   if(!confirm('Supprimer définitivement cet appel et ses données de présence ?')) return;
@@ -3823,8 +3823,8 @@ function starterDragEnd(e){
 function updateTheorieDate(tabId, activityLabel, seanceId, val){
   const act = findActivity(tabId, activityLabel);
   const se = act.evaluations.echauffementTheorie.seances.find(s=>s.id===seanceId);
-  if(se) se.date = val;
-  saveState();
+  if(se && val) se.date = val;
+  saveState(); renderApp();
 }
 function renameTheorieSeanceTitle(tabId, activityLabel, seanceId){
   const act = findActivity(tabId, activityLabel);
@@ -3990,7 +3990,7 @@ function updateSimpleDate(tabId, activityLabel, key, seanceId, val){
   const se = findSimpleEval(act, key).seances.find(s=>s.id===seanceId);
   if(se && !se.locked) se.date = val;
   saveState();
-  if(se && se.locked) renderApp();
+  renderApp();
 }
 function renameSimpleSeanceTitle(tabId, activityLabel, key, seanceId){
   const act = findActivity(tabId, activityLabel);
