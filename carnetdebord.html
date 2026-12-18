@@ -450,7 +450,7 @@ table.data th.natskill-th{min-width:150px;}
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-18-12';
+const BUILD_TAG = '2026-12-18-13';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -2115,7 +2115,7 @@ function resetAll(){
 }
 
 /* ============================= NAV HELPERS ============================= */
-function setNav(patch){ Object.assign(nav, patch); if(patch.tabId){ if(mainTabsExpanded) rowStretchCache = {}; mainTabsExpanded = false; } renderApp(); }
+function setNav(patch){ Object.assign(nav, patch); if(window.leaveFocusList) window.leaveFocusList(); if(patch.tabId){ if(mainTabsExpanded) rowStretchCache = {}; mainTabsExpanded = false; } renderApp(); }
 // Retrouve la dernière activité consultée pour cet onglet (classe/groupe),
 // mémorisée dans l'état (donc sauvegardée et synchronisée), pour la
 // rouvrir automatiquement la prochaine fois qu'on revient sur cet onglet —
@@ -4679,6 +4679,7 @@ if('serviceWorker' in navigator){
     document.body.classList.toggle('focus-list', on);
     fitTableScrolls('focus');
   }
+  window.leaveFocusList = ()=>{ setFocus(false); window.scrollTo(0,0); };
   btn.addEventListener('click', ()=>setFocus(false));
   const scrollerOf = t => t && t.closest ? t.closest('#section-content .table-scroll') : null;
   const overflows = el => el.scrollHeight > el.clientHeight + 2;
