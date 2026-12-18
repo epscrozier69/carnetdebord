@@ -450,7 +450,7 @@ table.data th.natskill-th{min-width:150px;}
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-18-11';
+const BUILD_TAG = '2026-12-18-12';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -3387,7 +3387,7 @@ function renderEvalFinale(tab, act, activityLabel){
     const se = c.obj.seances.length===1 ? c.obj.seances[0] : null;
     html += `<th style="background:${c.color}${open===c?';outline:3px solid #fbbf24;outline-offset:-3px':''}">
       <div style="font-weight:800;cursor:pointer;" title="Afficher les critères" onclick="setNav({finaleCrit:${open===c?'null':`'${c.key}'`}})">${escapeHtml(c.label)} ${open===c?'▴':'▾'}</div>
-      ${se?`<input type="date" value="${se.date}" style="width:100px;border:none;background:transparent;color:#fff;font-weight:700;" onchange="updateSimpleDate(${args},'${c.key}','${se.id}',this.value);renderApp()">`:c.obj.seances.length?`<div style="font-size:.7rem;font-weight:700;white-space:nowrap;" title="${escapeHtml(recapDateTitle(c.obj))} — voir les évaluations datées">${escapeHtml(recapDateLabel(c.obj)||fmtDateFR(c.obj.seances[c.obj.seances.length-1].date))}</div>`:`<input type="date" value="" title="Choisir la date de cette évaluation" style="width:100px;border:none;background:transparent;color:#fff;font-weight:700;" onchange="setFinaleDate(${args},'${c.key}',this.value)">`}
+      ${se?`<input type="date" value="${se.date}" style="width:100px;border:none;background:transparent;color:#fff;font-weight:700;" onchange="updateSimpleDate(${args},'${c.key}','${se.id}',this.value);renderApp()">`:c.obj.seances.length?`<input type="date" value="${c.obj.finalDate||c.obj.seances.map(x=>x.date).sort().pop()}" title="${c.obj.seances.length} évaluations datées (${escapeHtml(recapDates(c.obj).map(fmtDateFR).join(', '))}) — choisir la date de l'évaluation finale" style="width:100px;border:none;background:transparent;color:#fff;font-weight:700;" onchange="setFinaleFinalDate(${args},'${c.key}',this.value)">`:`<input type="date" value="" title="Choisir la date de cette évaluation" style="width:100px;border:none;background:transparent;color:#fff;font-weight:700;" onchange="setFinaleDate(${args},'${c.key}',this.value)">`}
     </th>`;
   });
   html += `</tr></thead><tbody>`;
@@ -4231,10 +4231,17 @@ function recapDates(obj){
   return [...new Set(obj.seances.filter(se=>Object.values(se.marks||{}).some(Boolean)).map(se=>se.date).filter(Boolean))].sort();
 }
 function recapDateLabel(obj){
+  if(obj && obj.finalDate) return fmtDateFR(obj.finalDate); // date de l'évaluation finale choisie dans l'Éval finale
   const d = recapDates(obj);
   return d.length===0 ? '' : d.length===1 ? fmtDateFR(d[0]) : d.length+' dates';
 }
-function recapDateTitle(obj){ return recapDates(obj).map(fmtDateFR).join(', '); }
+function recapDateTitle(obj){ const l = recapDates(obj).map(fmtDateFR).join(', '); return obj && obj.finalDate ? 'Évaluation finale du '+fmtDateFR(obj.finalDate)+(l?' — évaluations : '+l:'') : l; }
+// Éval finale, plusieurs évaluations enregistrées : date choisie pour l'évaluation finale (les évaluations restent inchangées).
+function setFinaleFinalDate(tabId, activityLabel, key, val){
+  const obj = findSimpleEval(findActivity(tabId, activityLabel), key);
+  if(val) obj.finalDate = val; else delete obj.finalDate;
+  saveState(); renderApp();
+}
 // Éval finale : choisir la date d'une compétence qui n'a encore aucune évaluation.
 function setFinaleDate(tabId, activityLabel, key, val){
   if(!val) return;

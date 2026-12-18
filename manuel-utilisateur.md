@@ -273,3 +273,5 @@ Le **projet collectif** a son propre fond orange pêche, distinct de l'orange p�
 **Appel — incidents** : le bouton **+** ouvre une liste de cases à cocher (plusieurs choix possibles sans refermer), avec l'annotation. Nouveau : **VS** (vie scolaire) = élève sans ses affaires, envoyé en permanence.
 
 **Dates** : un clic (ou une touche) sur n'importe quelle date, par exemple celle d'un nouvel appel, ouvre directement le calendrier.
+
+**Éval finale — dates** : chaque compétence a un calendrier sous son nom. Quand elle a plusieurs évaluations enregistrées, le calendrier fixe la date de l'évaluation finale (affichée dans le Récap) sans modifier les évaluations ; le survol rappelle leurs dates.
