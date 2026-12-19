@@ -450,7 +450,7 @@ table.data th.natskill-th{min-width:150px;}
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-18-20';
+const BUILD_TAG = '2026-12-18-21';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -3333,7 +3333,7 @@ function finaleValue(obj, studentId){
   const override = (obj.finalOverride||{})[studentId];
   if(override) return override;
   if(obj.seances.length===1) return obj.seances[0].marks[studentId] || '';
-  return levelAverage(obj.seances.map(se=>se.marks[studentId]));
+  return autoLetter(obj, studentId);
 }
 // change(affichée, enregistrée) : en mode « note finale forcée », le cycle repart de la valeur forcée (vide au départ),
 // jamais de la moyenne affichée, sinon TB et S ne seraient plus atteignables.
@@ -3934,7 +3934,7 @@ function renderSimpleEval(tab, act, activityLabel, key, evalObj, title, legendHt
       const noteBtn = `<button class="add-mini${hasNote?' has-note':''}" style="${hasNote?'width:auto;min-width:20px;border-radius:9px;padding:0 4px;font-size:.68rem;':''}" title="${hasNote?('Note : '+escapeHtml(String(note))+'/20 — cliquer pour modifier'):'Saisir une note chiffrée'}" onclick="setSimpleSeanceNote('${tab.id}','${escapeAct(activityLabel)}','${key}','${se.id}','${s.id}')">${hasNote?escapeHtml(String(note)):'N'}</button>`;
       html += `<td${tintAttr(tint)}><div class="appel-cell">${show3e?minusBtn:''}<span class="cell-click" style="background:${col.bg};color:${col.fg}" onclick="cycleSimpleLevel('${tab.id}','${escapeAct(activityLabel)}','${key}','${se.id}','${s.id}')">${val||'·'}</span>${show3e?plusBtn+noteBtn:''}</div></td>`;
     });
-    const auto = levelAverage(evalObj.seances.map(se=>se.marks[s.id]));
+    const auto = autoLetter(evalObj, s.id);
     const override = (evalObj.finalOverride||{})[s.id] || '';
     const finalVal = override || auto;
     const fcol = finalVal ? (LEVEL_COLOR[finalVal.replace(/[+-]$/,'')]||{bg:'#f1f5f9',fg:'#64748b'}) : {bg:'#f1f5f9',fg:'#64748b'};
@@ -4090,6 +4090,27 @@ function levelAverage(values){
   const avg = Math.round(nums.reduce((a,b)=>a+b,0)/nums.length);
   return {4:'TB',3:'S',2:'F',1:'I'}[avg] || '';
 }
+// 3e : la compétence finale automatique se déduit de la note /20 (lettre la plus proche du barème, avec + ou −).
+function eval3e(obj){
+  return Object.values(state.tabs).some(t=>t.niveau==='3' && Object.values(t.activities||{}).some(a=>{ const e=a.evaluations; if(!e) return false; return Object.values(e).includes(obj) || (e.custom||[]).includes(obj); }));
+}
+function pointsAvg(obj, sid){
+  const v = obj.seances.map(se=>NOTE_POINTS[se.marks[sid]]).filter(n=>n!=null);
+  return v.length ? Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10 : null;
+}
+function letterFromPoints(p){
+  let best='', bd=1e9;
+  Object.keys(NOTE_POINTS).forEach(k=>{ const d=Math.abs(NOTE_POINTS[k]-p); if(d<bd || (d===bd && NOTE_POINTS[k]>NOTE_POINTS[best])){ bd=d; best=k; } });
+  return best;
+}
+function autoLetter(obj, sid){
+  if(eval3e(obj)){
+    const o = (obj.numericFinalOverride||{})[sid];
+    const p = (o!=null && o!=='') ? parseFloat(String(o).replace(',','.')) : pointsAvg(obj, sid);
+    if(p!=null && !isNaN(p)) return letterFromPoints(p);
+  }
+  return levelAverage(obj.seances.map(se=>se.marks[sid]));
+}
 // Barème de conversion (3e) des lettres en note /20.
 const NOTE_POINTS = {'TB+':20,'TB':18.5,'TB-':17,'S+':16,'S':14,'S-':12,'F+':11,'F':9,'F-':7,'I+':6,'I':4,'I-':2};
 // Note proposée : moyenne des évaluations, chaque lettre étant convertie avec le barème ci-dessus.
@@ -4102,7 +4123,7 @@ function isFinaleCompetence(obj){
   return Object.values(state.tabs).some(t=>Object.values(t.activities||{}).some(a=>a.evaluations && [a.evaluations.capacites, a.evaluations.performance, a.evaluations.rolesSociaux].includes(obj)));
 }
 function numericFinalAuto(evalObj, studentId){
-  if(isFinaleCompetence(evalObj)){ const l = finaleValue(evalObj, studentId); return NOTE_POINTS[l]!=null ? NOTE_POINTS[l] : ''; }
+  if(isFinaleCompetence(evalObj)){ if(!(evalObj.finalOverride||{})[studentId] && evalObj.seances.length>1){ const pa = pointsAvg(evalObj, studentId); return pa==null ? "" : pa; } const l = finaleValue(evalObj, studentId); return NOTE_POINTS[l]!=null ? NOTE_POINTS[l] : ""; }
   const forced = (evalObj.finalOverride||{})[studentId];
   if(forced && NOTE_POINTS[forced]!=null) return NOTE_POINTS[forced];
   const vals = evalObj.seances.map(se=>{
@@ -4126,7 +4147,7 @@ function numericFinalGrade(evalObj, studentId){
 function simpleFinalGrade(evalObj, studentId){
   const override = (evalObj.finalOverride||{})[studentId];
   if(override) return override;
-  return levelAverage(evalObj.seances.map(se=>se.marks[studentId]));
+  return autoLetter(evalObj, studentId);
 }
 // Fonds pâles communs à tous les tableaux : bleu = capacités/perf (et le reste de l'Éval finale), orange = implication, vert = attitude.
 const TINT_PERF = '#e3f2fd';
