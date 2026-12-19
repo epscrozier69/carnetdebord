@@ -450,7 +450,7 @@ table.data th.natskill-th{min-width:150px;}
 
 <script>
 /* ============================= CONFIG ============================= */
-const BUILD_TAG = '2026-12-18-22';
+const BUILD_TAG = '2026-12-18-23';
 const THEORIE_TAB_NAME = 'Échauffement théorique';
 const CONSEIL_TAB_NAME = 'Conseil de classe';
 const EQUIPES_TAB_NAME = 'Équipes';
@@ -4099,8 +4099,9 @@ function pointsAvg(obj, sid){
   return v.length ? Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10 : null;
 }
 function letterFromPoints(p){
-  let best='', bd=1e9;
-  Object.keys(NOTE_POINTS).forEach(k=>{ const d=Math.abs(NOTE_POINTS[k]-p); if(d<bd || (d===bd && NOTE_POINTS[k]>NOTE_POINTS[best])){ bd=d; best=k; } });
+  // Lettre la plus haute dont les points sont inférieurs ou égaux à la note (11,7 → F+ ; 14 → S ; en dessous de 2 → I-).
+  let best='I-', bp=-1;
+  Object.keys(NOTE_POINTS).forEach(k=>{ const v=NOTE_POINTS[k]; if(v<=p+1e-9 && v>bp){ bp=v; best=k; } });
   return best;
 }
 function autoLetter(obj, sid){

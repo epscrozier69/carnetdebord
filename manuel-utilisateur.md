@@ -294,7 +294,7 @@ Précision (élève absent) : la cellule n'affiche d'abord que la pastille du st
 Quand une compétence n'a qu'une seule évaluation, le bouton « Voir les évaluations datées » n'est plus affiché dans le cadre des critères (il reste visible s'il y a plusieurs évaluations anciennes).
 
 ### 3e : compétence finale déduite de la note /20
-En 3e, la compétence finale automatique (colonne « Compétence finale » et Récap) se déduit de la note /20 : c'est la lettre du barème la plus proche, avec son + ou son − (ex. 11,7 → S-, 11 → F+). Si vous modifiez la note à la main, la lettre suit. Une compétence finale forcée à la main reste prioritaire.
+En 3e, la compétence finale automatique (colonne « Compétence finale » et Récap) se déduit de la note /20 : c'est la plus haute lettre du barème dont les points sont inférieurs ou égaux à la note, avec son + ou son − (ex. 11,7 → F+, 12 → S-, 14 → S). Si vous modifiez la note à la main, la lettre suit. Une compétence finale forcée à la main reste prioritaire.
 
 ### Défilement latéral des tableaux
 Les tableaux se font défiler vers la droite jusqu'à ne garder que la colonne voulue à côté du nom de l'élève (N° et Élève restent fixes), même quand le tableau tient déjà à l'écran. Pratique pour lire une seule compétence ou une seule date.

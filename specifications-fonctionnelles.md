@@ -37,4 +37,4 @@ Coeff 4 : capacités, performance, échauffement pratique ; coeff 2 : les autres
 Une compétence de l'Éval finale (hors groupes de natation) n'accepte qu'une seule évaluation datée. L'ajout d'une seconde (bouton ou collage de tableau) est refusé.
 
 ## 3e : cohérence compétence finale / note /20
-Pour les classes de 3e, la compétence finale automatique est la lettre du barème (TB+ … I-) dont les points sont les plus proches de la note /20 (moyenne des points des évaluations, ou note saisie à la main) ; à égalité, la lettre supérieure. Pour les compétences de l'Éval finale ayant plusieurs évaluations, la note est la moyenne précise des points. Autres niveaux : inchangé (moyenne des niveaux I/F/S/TB arrondie).
+Pour les classes de 3e, la compétence finale automatique est la lettre du barème (TB+ … I-) dont les points sont inférieurs ou égaux à la note /20 (la plus haute) (moyenne des points des évaluations, ou note saisie à la main). Pour les compétences de l'Éval finale ayant plusieurs évaluations, la note est la moyenne précise des points. Autres niveaux : inchangé (moyenne des niveaux I/F/S/TB arrondie).
